@@ -273,9 +273,7 @@ namespace WinLaunch
                 if (BottomPos < PointerHeight)
                     BottomPos = PointerHeight;
 
-                double PathXClip = 100;
-
-                //FolderShapePath.StartPoint = new Point(-PathXClip, PointerHeight);
+                //FolderShapePath.StartPoint = new Point(-100, PointerHeight);
 
                 ////Top Pointer
                 //FolderPointerLeft.Point = new Point(PointerOffset - PointerWidth / 2.0, PointerHeight);

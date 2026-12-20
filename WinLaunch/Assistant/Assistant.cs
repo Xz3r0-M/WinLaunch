@@ -188,7 +188,7 @@ namespace WinLaunch
                 }
             });
 
-            AssistantClient.OnConnected += async (sender, e) =>
+            AssistantClient.OnConnected += (sender, e) =>
             {
 
             };
@@ -230,7 +230,7 @@ namespace WinLaunch
 
             AssistantClient.On("run_end", (args) =>
             {
-                Dispatcher.BeginInvoke(new Action(async () =>
+                Dispatcher.BeginInvoke(new Action(() =>
                 {
                     try
                     {
@@ -503,7 +503,7 @@ namespace WinLaunch
         }
 
         //login
-        async void SetAssistantLogin()
+        void SetAssistantLogin()
         {
             string username = tbxAssistantEmail.Text;
             string password = tbxAssistantPassword.Password;

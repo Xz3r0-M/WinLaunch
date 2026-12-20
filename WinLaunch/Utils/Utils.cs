@@ -472,7 +472,7 @@ namespace WinLaunch
                 }
                 ret = true;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 ret = false;
             }
@@ -817,7 +817,7 @@ namespace WinLaunch
         public static string GetLionFormattedText(string text, FontFamily font, double size, double MaxWidth)
         {
             string formattedText = text;
-            FormattedText fmt = new FormattedText(formattedText, new System.Globalization.CultureInfo("en"), System.Windows.FlowDirection.LeftToRight, new Typeface(font.ToString()), size, Brushes.White);
+            FormattedText fmt = new FormattedText(formattedText, new System.Globalization.CultureInfo("en"), System.Windows.FlowDirection.LeftToRight, new Typeface(font.ToString()), size, Brushes.White, VisualTreeHelper.GetDpi(System.Windows.Application.Current.MainWindow).PixelsPerDip);
             fmt.MaxLineCount = 1;
             int removedchars = 2;
 
@@ -832,7 +832,7 @@ namespace WinLaunch
                 if (formattedText == "...")
                     return "";
 
-                fmt = new FormattedText(formattedText, new System.Globalization.CultureInfo("en"), System.Windows.FlowDirection.LeftToRight, new Typeface(font.ToString()), size, Brushes.White);
+                fmt = new FormattedText(formattedText, new System.Globalization.CultureInfo("en"), System.Windows.FlowDirection.LeftToRight, new Typeface(font.ToString()), size, Brushes.White, VisualTreeHelper.GetDpi(System.Windows.Application.Current.MainWindow).PixelsPerDip);
                 fmt.MaxLineCount = 1;
             }
 
@@ -1009,7 +1009,7 @@ namespace WinLaunch
 
                 return ret;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return false;
             }
@@ -1022,27 +1022,7 @@ namespace WinLaunch
 
         public static void WriteToLogFile(string logMessage)
         {
-            return;
-
-            string strLogMessage = string.Empty;
-            string strLogFile = LogFile;
-            StreamWriter swLog;
-
-            strLogMessage = string.Format("{0}: {1}", DateTime.Now.ToString("G"), logMessage);
-
-            if (!System.IO.File.Exists(strLogFile))
-            {
-                swLog = new StreamWriter(strLogFile);
-            }
-            else
-            {
-                swLog = System.IO.File.AppendText(strLogFile);
-            }
-
-            swLog.WriteLine(strLogMessage);
-            swLog.WriteLine();
-
-            swLog.Close();
+            // Debug logging is intentionally disabled.
         }
     }
 

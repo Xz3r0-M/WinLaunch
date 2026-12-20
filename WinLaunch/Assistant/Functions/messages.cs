@@ -455,7 +455,7 @@ namespace WinLaunch
 
         void msg_stream_update(SocketIOResponse args)
         {
-            Dispatcher.BeginInvoke(new Action(async () =>
+            Dispatcher.BeginInvoke(new Action(() =>
             {
                 try
                 {

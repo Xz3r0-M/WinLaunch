@@ -45,6 +45,7 @@ namespace WinLaunch
             public string szTypeName;
         };
 
+#pragma warning disable 0649 // Fields are populated by native ImageList interop.
         private struct IMAGELISTDRAWPARAMS
         {
             public int cbSize;
@@ -65,6 +66,8 @@ namespace WinLaunch
             public int Frame;
             public int crEffect;
         }
+
+#pragma warning restore 0649
 
         [StructLayout(LayoutKind.Sequential)]
         public struct RECT
