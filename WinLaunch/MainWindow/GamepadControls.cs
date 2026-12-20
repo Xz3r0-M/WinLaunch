@@ -155,10 +155,24 @@ namespace WinLaunch
         {
             while (true)
             {
-                ProcessInputForPlayer(PlayerIndex.One);
-                ProcessInputForPlayer(PlayerIndex.Two);
-                ProcessInputForPlayer(PlayerIndex.Three);
-                ProcessInputForPlayer(PlayerIndex.Four);
+                try
+                {
+                    ProcessInputForPlayer(PlayerIndex.One);
+                    ProcessInputForPlayer(PlayerIndex.Two);
+                    ProcessInputForPlayer(PlayerIndex.Three);
+                    ProcessInputForPlayer(PlayerIndex.Four);
+                }
+                catch (DllNotFoundException)
+                {
+                    // Gamepad support is optional; a missing XInput native library
+                    // must not terminate the entire application.
+                    return;
+                }
+                catch (EntryPointNotFoundException)
+                {
+                    // The available XInput version does not match the managed wrapper.
+                    return;
+                }
 
                 Thread.Sleep(20);
             }

@@ -47,38 +47,45 @@ namespace WinLaunch
 
         public event EventHandler<HotCornerArgs> Activated;
 
-        private bool active = false;
+        private volatile bool active = false;
 
         public bool Active
         {
             get { return active; }
             set
             {
-                if (value != active)
-                {
-                    if (value)
-                        Begin();
-                    else
-                        Stop();
+                if (value == active)
+                    return;
 
-                    active = value;
-                }
+                active = value;
+                if (value)
+                    Begin();
+                else
+                    Stop();
             }
         }
 
         private void Begin()
         {
-            if (CheckPositionThread != null)
-                CheckPositionThread.Abort();
-
-            CheckPositionThread = new Thread(new ThreadStart(CheckPositionLoop));
+            Stop();
+            stopRequested = false;
+            CheckPositionThread = new Thread(new ThreadStart(CheckPositionLoop))
+            {
+                IsBackground = true
+            };
             CheckPositionThread.Start();
         }
 
         private void Stop()
         {
-            if (CheckPositionThread != null)
-                CheckPositionThread.Abort();
+            Thread thread = CheckPositionThread;
+            CheckPositionThread = null;
+            if (thread == null)
+                return;
+
+            stopRequested = true;
+            if (thread != Thread.CurrentThread)
+                thread.Join();
         }
 
         public int Size = 10;
@@ -93,8 +100,7 @@ namespace WinLaunch
 
         ~HotCorner()
         {
-            if (CheckPositionThread != null)
-                CheckPositionThread.Abort();
+            Stop();
         }
 
         public void SetCorners(Corners corner)
@@ -113,10 +119,7 @@ namespace WinLaunch
 
         private bool IsInRect(System.Drawing.Rectangle rect, int x, int y)
         {
-            if (x >= rect.Left && x <= rect.Right && y >= rect.Top && y <= rect.Bottom)
-                return true;
-
-            return false;
+            return rect.Contains(x, y);
         }
 
         private void CallActivated(Corners corner)
@@ -162,64 +165,49 @@ namespace WinLaunch
             return Corners.None;
         }
 
-        public static Stopwatch Time = new Stopwatch();
-        private bool IsInCorner = false;
-        private bool WasInCorner = false;
-
+        private volatile bool stopRequested;
         private Thread CheckPositionThread = null;
 
         private void CheckPositionLoop()
         {
-            System.Drawing.Point MousePos = new System.Drawing.Point();
-            while (true)
+            Corners previousCorner = Corners.None;
+            long cornerEnteredAt = 0;
+            bool activatedForEntry = false;
+            var timer = Stopwatch.StartNew();
+            System.Drawing.Point mousePos = new System.Drawing.Point();
+
+            while (!stopRequested)
             {
-                GetCursorPos(ref MousePos);
-
-                //check corners
-                Corners corner = CheckCorners((int)MousePos.X, (int)MousePos.Y);
-                IsInCorner = !(corner == Corners.None);
-
-                if (delay == 0.0)
+                if (!GetCursorPos(ref mousePos))
                 {
-                    if (IsInCorner)
-                    {
-
-                        if (!WasInCorner)
-                        {
-                            WasInCorner = true;
-                            CallActivated(corner);
-                        }
-                    }
-                    else
-                    {
-                        WasInCorner = false;
-                    }
+                    previousCorner = Corners.None;
                 }
                 else
                 {
-                    if(IsInCorner)
+                    Corners corner = CheckCorners(mousePos.X, mousePos.Y);
+                    if (corner != previousCorner)
                     {
-                        if (!WasInCorner)
+                        previousCorner = corner;
+                        cornerEnteredAt = timer.ElapsedMilliseconds;
+                        activatedForEntry = false;
+
+                        if (corner != Corners.None && delay <= 0.0)
                         {
-                            WasInCorner = true;
-                            Time.Restart();
-                        }
-                        else
-                        {
-                            if(Time.ElapsedMilliseconds > delay*1000)
-                            {
-                                Time.Reset();
-                                CallActivated(corner);
-                            }
+                            CallActivated(corner);
+                            activatedForEntry = true;
                         }
                     }
-                    else
+                    else if (corner != Corners.None && !activatedForEntry && delay > 0.0 &&
+                        timer.ElapsedMilliseconds - cornerEnteredAt >= delay * 1000.0)
                     {
-                        WasInCorner = false;
+                        // Trigger once per entry; leaving and re-entering rearms the delay.
+                        CallActivated(corner);
+                        activatedForEntry = true;
                     }
                 }
 
-                Thread.Sleep(80);
+                if (!stopRequested)
+                    Thread.Sleep(80);
             }
         }
 
