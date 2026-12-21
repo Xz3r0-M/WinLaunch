@@ -131,8 +131,6 @@ namespace WinLaunch
         /// </summary>
         public MiddleMouseButtonAction MiddleMouseActivation { get; set; }
 
-        public bool GamepadActivation { get; set; }
-
         /// <summary>
         /// Construct a new Settings object
         /// </summary>
@@ -196,8 +194,6 @@ namespace WinLaunch
             DoubleTapAltActivationEnabled = false;
 
             MiddleMouseActivation = MiddleMouseButtonAction.DoubleClicked;
-
-            GamepadActivation = false;
         }
 
         /// <summary>

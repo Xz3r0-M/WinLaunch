@@ -202,9 +202,6 @@
   <data name="EnableCtrlDoubleTap" xml:space="preserve">
 		<value>Activar con doble toque de Ctrl</value>
 	</data>
-  <data name="EnableGamepadActivation" xml:space="preserve">
-		<value>Activar WinLaunch con el botón de inicio del mando de juegos</value>
-	</data>
   <data name="EnableHotCorner" xml:space="preserve">
 		<value>Activar Toque en Esquina</value>
 	</data>
@@ -231,9 +228,6 @@
 	</data>
   <data name="FolderColumns" xml:space="preserve">
 		<value>Columnas de carpeta</value>
-	</data>
-  <data name="GamepadActivation" xml:space="preserve">
-		<value>Activación con Mando de Juegos</value>
 	</data>
   <data name="General" xml:space="preserve">
 		<value>General</value>

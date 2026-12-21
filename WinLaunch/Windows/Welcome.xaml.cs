@@ -64,8 +64,6 @@ namespace WinLaunch
             "",
             "#Changelog 0.7.1.0",
             "---",
-            "- added gamepad support for selecting items",
-            "- added gamepad support for activating WinLaunch",
             "- fix open location on .lnk files",
             "- fix crash when hitting enter while no search results were found",
             "- update crash reporter to use SSL",

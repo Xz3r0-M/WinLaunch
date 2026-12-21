@@ -542,16 +542,6 @@
                                 </StackPanel>
                             </Grid>
                         </GroupBox>
-
-                        <GroupBox Header="{my:Loc GamepadActivation}">
-                            <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                                <CheckBox Margin="8" IsChecked="{Binding settings.GamepadActivation}">
-                                    <TextBlock>
-                                        <AccessText Text="{my:Loc EnableGamepadActivation}" TextWrapping="Wrap" />
-                                    </TextBlock>
-                                </CheckBox>
-                            </Grid>
-                        </GroupBox>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
