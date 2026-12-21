@@ -13,19 +13,6 @@ using Point = System.Windows.Point;
 
 namespace WinLaunch
 {
-    public enum ItemsUpdatedAction
-    {
-        Added,
-        Removed,
-        Moved,
-        FolderModified
-    }
-
-    public class ItemsUpdatedEventArgs: EventArgs
-    {
-        public ItemsUpdatedAction Action;
-    }
-
     /// <summary>
     /// Manages positioning, events and Animations of SBItems
     /// </summary>
@@ -35,7 +22,7 @@ namespace WinLaunch
         public GridManager GM { get; set; }
         public SpringPages SP;
 
-        public event EventHandler<ItemsUpdatedEventArgs> ItemsUpdated;
+        public event EventHandler ItemsUpdated;
 
         //search 
         public bool SearchMode = false;
@@ -215,7 +202,7 @@ namespace WinLaunch
                 AddItemToSpringboard(Item, Page, GridIndex);
             }
 
-            ItemsUpdated(this, new ItemsUpdatedEventArgs() { Action = ItemsUpdatedAction.Added });
+            ItemsUpdated(this, EventArgs.Empty);
         }
 
         public void AddItemToActiveFolder(SBItem Item, int GridIndex = -1)
@@ -387,7 +374,7 @@ namespace WinLaunch
             //update page count
             SP.TotalPages = GM.GetUsedPages();
 
-            ItemsUpdated(this, new ItemsUpdatedEventArgs() { Action = ItemsUpdatedAction.Removed });
+            ItemsUpdated(this, EventArgs.Empty);
         }
 
         public void RemoveItemFromSB(SBItem Item)
@@ -940,15 +927,8 @@ namespace WinLaunch
                     this.PageTarget = -1;
                     TargetItem = null;
                     HoldItem = null;
-                    
-                    if(ActiveDropAction == DropAction.MoveIntoFolder || ActiveDropAction == DropAction.CreateNewFolder)
-                    {
-                        ItemsUpdated(this, new ItemsUpdatedEventArgs() { Action = ItemsUpdatedAction.FolderModified });
-                    }
-                    else
-                    {
-                        ItemsUpdated(this, new ItemsUpdatedEventArgs() { Action = ItemsUpdatedAction.Moved });
-                    }
+
+                    ItemsUpdated(this, EventArgs.Empty);
 
                     ActiveDropAction = DropAction.Nothing;
                 }
@@ -1858,8 +1838,7 @@ namespace WinLaunch
         Dictionary<SBItem, PagePosition> PagePositions;
         private List<SBItem> AllItems;
 
-        //search by name and keywords
-        public List<SBItem> FindItemsByExactName(string name, bool includeFolders = false)
+        public List<SBItem> FindItemsByExactName(string name)
         {
             List<SBItem> results = new List<SBItem>();
 
@@ -1867,14 +1846,6 @@ namespace WinLaunch
             {
                 if (item.IsFolder)
                 {
-                    if(includeFolders)
-                    {
-                        if (item.Name == name)
-                        {
-                            results.Add(item);
-                        }
-                    }
-
                     foreach (var subItem in item.IC.Items)
                     {
                         if (subItem.Name == name)
@@ -1895,6 +1866,7 @@ namespace WinLaunch
             return results;
         }
 
+        //search by name and keywords
         public List<SBItem> FindItemsByName(string name)
         {
             List<SBItem> results = new List<SBItem>();

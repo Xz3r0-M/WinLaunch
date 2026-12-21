@@ -88,72 +88,6 @@
 	<data name="Arguments" xml:space="preserve">
 		<value>Argumenter:</value>
 	</data>
-	<data name="Assistant" xml:space="preserve">
-		<value>Assistent</value>
-	</data>
-	<data name="AssistantClearConversation" xml:space="preserve">
-		<value>Ryd samtalehistorik</value>
-	</data>
-	<data name="AssistantClose" xml:space="preserve">
-		<value>Luk WinLaunch Assistant</value>
-	</data>
-	<data name="AssistantConnecting" xml:space="preserve">
-		<value>Tilslutning...</value>
-	</data>
-	<data name="AssistantEnableTTS" xml:space="preserve">
-		<value>Aktiver tekst til tale</value>
-	</data>
-	<data name="AssistantEnterNewPassword" xml:space="preserve">
-		<value>Fundet konto!\r\nIndtast venligst en ny adgangskode til din WinLaunch Assistant</value>
-	</data>
-	<data name="AssistantEnterPassword" xml:space="preserve">
-		<value>Indtast venligst en adgangskode</value>
-	</data>
-	<data name="AssistantEnterPatreonEmail" xml:space="preserve">
-		<value>Indtast venligst din Patreon-e-mail</value>
-	</data>
-	<data name="AssistantExecuteCommands" xml:space="preserve">
-		<value>Aktiver udførelse af Assistent-kommando</value>
-	</data>
-	<data name="AssistantExecutedCommand" xml:space="preserve">
-		<value>Udført kommando</value>
-	</data>
-	<data name="AssistantLogin" xml:space="preserve">
-		<value>Vær venlig at logge ind</value>
-	</data>
-	<data name="AssistantMessage" xml:space="preserve">
-		<value>Meddelelse WinLaunch Assistant...</value>
-	</data>
-	<data name="AssistantName" xml:space="preserve">
-		<value>WinLaunch Assistant</value>
-	</data>
-	<data name="AssistantNoPatron" xml:space="preserve">
-		<value>{0} er ikke medlem af WinLaunch Patreon</value>
-	</data>
-	<data name="AssistantResetLogin" xml:space="preserve">
-		<value>Nulstil login</value>
-	</data>
-	<data name="AssistantSearchedWeb" xml:space="preserve">
-		<value>Søgte på nettet</value>
-	</data>
-	<data name="AssistantShowIcon" xml:space="preserve">
-		<value>Vis assistentikon</value>
-	</data>
-	<data name="AssistantTroubleConnecting" xml:space="preserve">
-		<value>Problemer med at oprette forbindelse</value>
-	</data>
-	<data name="AssistantUnfollowed" xml:space="preserve">
-		<value>Du er ikke medlem af WinLaunch Patreon længere,\ntilmeld dig for at få adgang til WinLaunch Assistant</value>
-	</data>
-	<data name="AssistantWelcomeMessage" xml:space="preserve">
-		<value>Hvordan kan jeg hjælpe dig i dag?</value>
-	</data>
-	<data name="AssistantWrongPassword" xml:space="preserve">
-		<value>forkert kodeord</value>
-	</data>
-	<data name="AssistantYou" xml:space="preserve">
-		<value>Du</value>
-	</data>
 	<data name="Background" xml:space="preserve">
 		<value>Baggrund</value>
 	</data>
@@ -303,9 +237,6 @@
 	</data>
 	<data name="General" xml:space="preserve">
 		<value>Generelt</value>
-	</data>
-	<data name="HideWindow" xml:space="preserve">
-		<value>Skjul vindue</value>
 	</data>
 	<data name="HotCornerDelay" xml:space="preserve">
 		<value>Forsinke:</value>

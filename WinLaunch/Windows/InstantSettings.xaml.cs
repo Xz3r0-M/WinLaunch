@@ -686,20 +686,5 @@ namespace WinLaunch
             }
         }
         #endregion
-
-        #region Assistant
-        private void btnResetAssistantLogin_Click(object sender, RoutedEventArgs e)
-        {
-            //reset login information
-            Settings.CurrentSettings.AssistantUsername = null;
-            Settings.CurrentSettings.AssistantPassword = null;
-
-            Settings.SaveSettings(Settings.CurrentSettings);
-
-            mainWindow.NewAssistantSession();
-
-            MessageBox.Show("Assistant Login has been reset");
-        }
-        #endregion
     }
 }

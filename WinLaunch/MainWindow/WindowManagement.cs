@@ -711,21 +711,8 @@ namespace WinLaunch
             MakeFullscreen();
 
             IsHidden = false;
-            JustOpened = true;
-
-            if (AssistantActive)
-            {
-                if (currentAssistantState == AssistantState.Disconnected)
-                {
-                    TransitionAssistantState(AssistantState.Connecting);
-                }
-            }
-            else
-            {
-                //manage selection
-                Keyboard.Focus(tbSearch);
-                SBM.UnselectItem();
-            }
+            Keyboard.Focus(tbSearch);
+            SBM.UnselectItem();
 
             StartFlyInAnimation();
         }
@@ -765,12 +752,6 @@ namespace WinLaunch
                     return;
 
                 RevealWindow();
-
-                //start assistant background timer
-                if (currentAssistantState == AssistantState.BackgroundHidden)
-                {
-                    TransitionAssistantState(AssistantState.Connecting);
-                }
             }
             else
             {
@@ -841,12 +822,6 @@ namespace WinLaunch
             StartingItem = false;
 
             DeactivateSearch();
-
-            //start assistant background timer
-            if (AssistantActive)
-            {
-                TransitionAssistantState(AssistantState.BackgroundHidden);
-            }
         }
     }
 }

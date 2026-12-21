@@ -2,7 +2,6 @@
 using Microsoft.Win32;
 using Shell32;
 using System;
-using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -13,7 +12,6 @@ using System.Resources;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Forms;
@@ -164,40 +162,6 @@ namespace WinLaunch
             while (target != null && !(target is T));
             return target as T;
         }
-
-        public static T FindChild<T>(DependencyObject parent, string childName) where T : DependencyObject
-        {
-            // Search all children
-            if (parent == null) return null;
-            T foundChild = null;
-            int childrenCount = VisualTreeHelper.GetChildrenCount(parent);
-
-            for (int i = 0; i < childrenCount; i++)
-            {
-                var child = VisualTreeHelper.GetChild(parent, i);
-                T childType = child as T;
-                if (childType == null)
-                {
-                    foundChild = FindChild<T>(child, childName);
-                    if (foundChild != null) break;
-                }
-                else if (!string.IsNullOrEmpty(childName))
-                {
-                    var frameworkElement = child as FrameworkElement;
-                    if (frameworkElement != null && frameworkElement.Name == childName)
-                    {
-                        foundChild = (T)child;
-                        break;
-                    }
-                }
-                else
-                {
-                    foundChild = (T)child;
-                    break;
-                }
-            }
-            return foundChild;
-        }
     }
 
     public class LocalizedDescriptionAttribute : DescriptionAttribute
@@ -262,30 +226,6 @@ namespace WinLaunch
         {
             DPIScale = -1.0;
             GetDPIScale();
-        }
-
-        //async WebClient DownloadString method
-        public static Task<string> DownloadStringTaskAsync(WebClient client, string url)
-        {
-            var tcs = new TaskCompletionSource<string>();
-
-            DownloadStringCompletedEventHandler completed = null;
-            completed = (sender, args) =>
-            {
-                client.DownloadStringCompleted -= completed;
-
-                if (args.Error != null)
-                    tcs.TrySetException(args.Error);
-                else if (args.Cancelled)
-                    tcs.TrySetCanceled();
-                else
-                    tcs.TrySetResult(args.Result);
-            };
-
-            client.DownloadStringCompleted += completed;
-            client.DownloadStringAsync(new Uri(url));
-
-            return tcs.Task;
         }
 
         public static string GetShortcutTargetFile(string shortcutFilename)

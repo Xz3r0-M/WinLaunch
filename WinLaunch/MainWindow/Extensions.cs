@@ -43,7 +43,6 @@ namespace WinLaunch
                 }
 
                 TriggerSaveItemsDelayed();
-                TriggerUpdateAssistantItemsTimer();
             }
 
             //end extension
@@ -105,11 +104,7 @@ namespace WinLaunch
 
                 ExtensionsToggleRotation.BeginAnimation(RotateTransform.AngleProperty, toggleanim);
 
-                if (!AssistantActive)
-                {
-                    //make page counters visible again 
-                    PageCounterWrap.Visibility = Visibility.Visible;
-                }
+                PageCounterWrap.Visibility = Visibility.Visible;
             }
             else
             {

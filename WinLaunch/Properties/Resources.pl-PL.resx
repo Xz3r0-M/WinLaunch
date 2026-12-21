@@ -88,72 +88,6 @@
 	<data name="Arguments" xml:space="preserve">
 		<value>Argumenty:</value>
 	</data>
-	<data name="Assistant" xml:space="preserve">
-		<value>Asystent</value>
-	</data>
-	<data name="AssistantClearConversation" xml:space="preserve">
-		<value>Wyczyść historię rozmów</value>
-	</data>
-	<data name="AssistantClose" xml:space="preserve">
-		<value>Zamknij Asystenta WinLaunch</value>
-	</data>
-	<data name="AssistantConnecting" xml:space="preserve">
-		<value>Złączony...</value>
-	</data>
-	<data name="AssistantEnableTTS" xml:space="preserve">
-		<value>Włącz zamianę tekstu na mowę</value>
-	</data>
-	<data name="AssistantEnterNewPassword" xml:space="preserve">
-		<value>Znaleziono konto!\r\nWprowadź nowe hasło do Asystenta WinLaunch</value>
-	</data>
-	<data name="AssistantEnterPassword" xml:space="preserve">
-		<value>proszę wprowadzić hasło</value>
-	</data>
-	<data name="AssistantEnterPatreonEmail" xml:space="preserve">
-		<value>Podaj swój adres e-mail Patreona</value>
-	</data>
-	<data name="AssistantExecuteCommands" xml:space="preserve">
-		<value>Włącz wykonywanie poleceń Asystenta</value>
-	</data>
-	<data name="AssistantExecutedCommand" xml:space="preserve">
-		<value>Wykonane polecenie</value>
-	</data>
-	<data name="AssistantLogin" xml:space="preserve">
-		<value>Proszę się zalogować</value>
-	</data>
-	<data name="AssistantMessage" xml:space="preserve">
-		<value>Wiadomość Asystent WinLaunch...</value>
-	</data>
-	<data name="AssistantName" xml:space="preserve">
-		<value>Asystent WinLauncha</value>
-	</data>
-	<data name="AssistantNoPatron" xml:space="preserve">
-		<value>{0} nie jest członkiem WinLaunch Patreon</value>
-	</data>
-	<data name="AssistantResetLogin" xml:space="preserve">
-		<value>Zresetuj logowanie</value>
-	</data>
-	<data name="AssistantSearchedWeb" xml:space="preserve">
-		<value>Przeszukano internet</value>
-	</data>
-	<data name="AssistantShowIcon" xml:space="preserve">
-		<value>Pokaż ikonę asystenta</value>
-	</data>
-	<data name="AssistantTroubleConnecting" xml:space="preserve">
-		<value>Problem z połączeniem</value>
-	</data>
-	<data name="AssistantUnfollowed" xml:space="preserve">
-		<value>Nie jesteś już członkiem WinLaunch Patreon,\ndołącz, aby uzyskać dostęp do Asystenta WinLaunch</value>
-	</data>
-	<data name="AssistantWelcomeMessage" xml:space="preserve">
-		<value>Jak mogę Ci dzisiaj pomóc?</value>
-	</data>
-	<data name="AssistantWrongPassword" xml:space="preserve">
-		<value>złe hasło</value>
-	</data>
-	<data name="AssistantYou" xml:space="preserve">
-		<value>Ty</value>
-	</data>
 	<data name="Background" xml:space="preserve">
 		<value>Tło</value>
 	</data>
@@ -303,9 +237,6 @@
 	</data>
 	<data name="General" xml:space="preserve">
 		<value>Ogólne</value>
-	</data>
-	<data name="HideWindow" xml:space="preserve">
-		<value>Ukryj okno</value>
 	</data>
 	<data name="HotCornerDelay" xml:space="preserve">
 		<value>Opóźnienie:</value>

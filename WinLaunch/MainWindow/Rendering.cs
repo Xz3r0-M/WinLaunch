@@ -25,14 +25,14 @@ namespace WinLaunch
                 if (LoadingAssets)
                 {
                     gdLoading.Visibility = System.Windows.Visibility.Visible;
-                    spSearchAndAssistantContainer.Visibility = System.Windows.Visibility.Collapsed;
+                    bdSearchContainer.Visibility = System.Windows.Visibility.Collapsed;
                 }
                 else
                 {
                     if (gdLoading.Visibility != System.Windows.Visibility.Hidden)
                     {
                         gdLoading.Visibility = System.Windows.Visibility.Hidden;
-                        spSearchAndAssistantContainer.Visibility = System.Windows.Visibility.Visible;
+                        bdSearchContainer.Visibility = System.Windows.Visibility.Visible;
                     }
                         
                     if (SBM.IC.Items.Count == 0)

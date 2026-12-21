@@ -552,16 +552,6 @@
                                 </CheckBox>
                             </Grid>
                         </GroupBox>
-
-                        <GroupBox Header="{my:Loc VoiceActivation}">
-                            <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                                <CheckBox Margin="8" IsChecked="{Binding settings.VoiceActivation}">
-                                    <TextBlock>
-                                        <AccessText Text="{my:Loc EnableVoiceActivation}" TextWrapping="Wrap" />
-                                    </TextBlock>
-                                </CheckBox>
-                            </Grid>
-                        </GroupBox>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -812,73 +802,6 @@
                         </ScrollViewer>
                     </TabItem>
                 </TabControl>
-            </TabItem>
-
-            <!--  assistant  -->
-            <TabItem Height="65">
-                <TabItem.Header>
-                    <StackPanel Orientation="Vertical">
-                        <Image
-                            Height="24"
-                            RenderOptions.BitmapScalingMode="HighQuality"
-                            Source="/WinLaunch;component/res/icon.png" />
-                        <TextBlock HorizontalAlignment="Center" Text="{my:Loc Assistant}" />
-                    </StackPanel>
-                </TabItem.Header>
-
-                <ScrollViewer>
-                    <StackPanel Margin="7,0,0,0">
-                        <GroupBox Header="{my:Loc Assistant}">
-                            <StackPanel Margin="10">
-
-                                <CheckBox x:Name="cbShowAssistantIcon"
-                                    Margin="0,0,0,10"
-                                    Content="{my:Loc AssistantShowIcon}"
-                                    IsChecked="{Binding settings.AssistantIconVisible}" />
-
-                                <CheckBox x:Name="cbEnableAssistantTTS"
-                                    Margin="0,0,0,10"
-                                    Content="{my:Loc AssistantEnableTTS}"
-                                    IsChecked="{Binding settings.AssistantTTS}" />
-
-                                <CheckBox x:Name="cbExecuteAssistantCommands"
-                                    Margin="0,0,0,10"
-                                    Content="{my:Loc AssistantExecuteCommands}"
-                                    IsChecked="{Binding settings.ExecuteAssistantCommands}" />
-                                <CheckBox x:Name="cbExecuteAssistantPython"
-                                    Margin="0,0,0,10"
-                                    Content="{my:Loc AssistantExecutePython}"
-                                    IsChecked="{Binding settings.ExecuteAssistantPython}" />
-
-                                <Button x:Name="btnResetAssistantLogin"
-                                    Height="24"
-                                    HorizontalAlignment="Left"
-                                    HorizontalContentAlignment="Stretch"
-                                    Click="btnResetAssistantLogin_Click">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="30" />
-                                            <ColumnDefinition />
-                                        </Grid.ColumnDefinitions>
-
-                                        <Image
-                                            Width="16"
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            RenderOptions.BitmapScalingMode="HighQuality"
-                                            Source="/WinLaunch;component/res/Settings/reset.png" />
-                                        <TextBlock
-                                            Grid.Column="1"
-                                            Margin="0,0,10,0"
-                                            HorizontalAlignment="Left"
-                                            VerticalAlignment="Center"
-                                            Text="{my:Loc AssistantResetLogin}" />
-                                    </Grid>
-                                </Button>
-                            </StackPanel>
-                        </GroupBox>
-                    </StackPanel>
-                </ScrollViewer>
             </TabItem>
 
             <!--  about  -->

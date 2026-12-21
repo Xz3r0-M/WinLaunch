@@ -88,72 +88,6 @@
 	<data name="Arguments" xml:space="preserve">
 		<value>Аргументи:</value>
 	</data>
-	<data name="Assistant" xml:space="preserve">
-		<value>Помощник</value>
-	</data>
-	<data name="AssistantClearConversation" xml:space="preserve">
-		<value>Изчистване на историята на разговорите</value>
-	</data>
-	<data name="AssistantClose" xml:space="preserve">
-		<value>Затворете WinLaunch Assistant</value>
-	</data>
-	<data name="AssistantConnecting" xml:space="preserve">
-		<value>Свързване...</value>
-	</data>
-	<data name="AssistantEnableTTS" xml:space="preserve">
-		<value>Активиране на текст в реч</value>
-	</data>
-	<data name="AssistantEnterNewPassword" xml:space="preserve">
-		<value>Намерен акаунт!\r\nМоля, въведете нова парола за вашия WinLaunch Assistant</value>
-	</data>
-	<data name="AssistantEnterPassword" xml:space="preserve">
-		<value>Моля, въведете парола</value>
-	</data>
-	<data name="AssistantEnterPatreonEmail" xml:space="preserve">
-		<value>Моля, въведете своя имейл адрес в Patreon</value>
-	</data>
-	<data name="AssistantExecuteCommands" xml:space="preserve">
-		<value>Разрешете изпълнението на командата на Асистент</value>
-	</data>
-	<data name="AssistantExecutedCommand" xml:space="preserve">
-		<value>Изпълнена команда</value>
-	</data>
-	<data name="AssistantLogin" xml:space="preserve">
-		<value>Моля влезте</value>
-	</data>
-	<data name="AssistantMessage" xml:space="preserve">
-		<value>Съобщение WinLaunch Assistant...</value>
-	</data>
-	<data name="AssistantName" xml:space="preserve">
-		<value>WinLaunch Assistant</value>
-	</data>
-	<data name="AssistantNoPatron" xml:space="preserve">
-		<value>{0} не е член на WinLaunch Patreon</value>
-	</data>
-	<data name="AssistantResetLogin" xml:space="preserve">
-		<value>Нулиране на входа</value>
-	</data>
-	<data name="AssistantSearchedWeb" xml:space="preserve">
-		<value>Търсих в мрежата</value>
-	</data>
-	<data name="AssistantShowIcon" xml:space="preserve">
-		<value>Показване на иконата на асистент</value>
-	</data>
-	<data name="AssistantTroubleConnecting" xml:space="preserve">
-		<value>Проблем при свързването</value>
-	</data>
-	<data name="AssistantUnfollowed" xml:space="preserve">
-		<value>Вече не сте член на WinLaunch Patreon,\nмоля, присъединете се за достъп до WinLaunch Assistant</value>
-	</data>
-	<data name="AssistantWelcomeMessage" xml:space="preserve">
-		<value>Как мога да ви помогна днес?</value>
-	</data>
-	<data name="AssistantWrongPassword" xml:space="preserve">
-		<value>грешна парола</value>
-	</data>
-	<data name="AssistantYou" xml:space="preserve">
-		<value>Вие</value>
-	</data>
 	<data name="Background" xml:space="preserve">
 		<value>Фон</value>
 	</data>
@@ -303,9 +237,6 @@
 	</data>
 	<data name="General" xml:space="preserve">
 		<value>Общо</value>
-	</data>
-	<data name="HideWindow" xml:space="preserve">
-		<value>Скриване на прозореца</value>
 	</data>
 	<data name="HotCornerDelay" xml:space="preserve">
 		<value>Закъснение:</value>

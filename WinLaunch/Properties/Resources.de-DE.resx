@@ -88,81 +88,6 @@
   <data name="Arguments" xml:space="preserve">
 		<value>Argumente:</value>
 	</data>
-  <data name="Assistant" xml:space="preserve">
-		<value>Assistent</value>
-	</data>
-  <data name="AssistantClearConversation" xml:space="preserve">
-		<value>Gesprächsverlauf löschen</value>
-	</data>
-  <data name="AssistantClose" xml:space="preserve">
-		<value>Schließen Sie den WinLaunch-Assistenten</value>
-	</data>
-  <data name="AssistantConnecting" xml:space="preserve">
-		<value>Verbinden...</value>
-	</data>
-  <data name="AssistantEnableTTS" xml:space="preserve">
-		<value>Aktivieren Sie Text-to-Speech</value>
-	</data>
-  <data name="AssistantEnterNewPassword" xml:space="preserve">
-		<value>Konto gefunden!\r\nBitte geben Sie ein neues Passwort für Ihren WinLaunch Assistant ein</value>
-	</data>
-  <data name="AssistantEnterPassword" xml:space="preserve">
-		<value>Bitte Passwort eingeben</value>
-	</data>
-  <data name="AssistantEnterPatreonEmail" xml:space="preserve">
-		<value>Bitte geben Sie Ihre Patreon-E-Mail ein</value>
-	</data>
-  <data name="AssistantExecuteCommands" xml:space="preserve">
-		<value>Aktivieren Sie die Ausführung von Assistenten Befehlen (Pro)</value>
-	</data>
-  <data name="AssistantExecutedCommand" xml:space="preserve">
-		<value>Befehl Ausgeführt</value>
-	</data>
-  <data name="AssistantForgetMemory" xml:space="preserve">
-		<value>Erinnerung Vergessen</value>
-	</data>
-  <data name="AssistantLaunchedItem" xml:space="preserve">
-		<value>Element Gestartet</value>
-	</data>
-  <data name="AssistantLogin" xml:space="preserve">
-		<value>Bitte loggen Sie sich ein</value>
-	</data>
-  <data name="AssistantMessage" xml:space="preserve">
-		<value>Nachricht an den WinLaunch-Assistenten...</value>
-	</data>
-  <data name="AssistantName" xml:space="preserve">
-		<value>WinLaunch-Assistent</value>
-	</data>
-  <data name="AssistantNoPatron" xml:space="preserve">
-		<value>{0} ist kein Mitglied des WinLaunch Patreon</value>
-	</data>
-  <data name="AssistantResetLogin" xml:space="preserve">
-		<value>Anmeldung zurücksetzen</value>
-	</data>
-  <data name="AssistantSearchedWeb" xml:space="preserve">
-		<value>Habe das Internet durchsucht</value>
-	</data>
-  <data name="AssistantShowIcon" xml:space="preserve">
-		<value>Assistentensymbol anzeigen</value>
-	</data>
-  <data name="AssistantStoreMemory" xml:space="preserve">
-		<value>Erinnerung Speichern</value>
-	</data>
-  <data name="AssistantTroubleConnecting" xml:space="preserve">
-		<value>Probleme beim Verbinden</value>
-	</data>
-  <data name="AssistantUnfollowed" xml:space="preserve">
-		<value>Sie sind kein Mitglied mehr bei WinLaunch Patreon.\nBitte melden Sie sich an, um auf den WinLaunch-Assistenten zuzugreifen</value>
-	</data>
-  <data name="AssistantWelcomeMessage" xml:space="preserve">
-		<value>Wie kann ich dir heute helfen?</value>
-	</data>
-  <data name="AssistantWrongPassword" xml:space="preserve">
-		<value>falsches Passwort</value>
-	</data>
-  <data name="AssistantYou" xml:space="preserve">
-		<value>Du</value>
-	</data>
   <data name="Background" xml:space="preserve">
 		<value>Hintergrund</value>
 	</data>
@@ -312,9 +237,6 @@
 	</data>
   <data name="General" xml:space="preserve">
 		<value>Allgemein</value>
-	</data>
-  <data name="HideWindow" xml:space="preserve">
-		<value>Fenster ausblenden</value>
 	</data>
   <data name="HotCornerDelay" xml:space="preserve">
 		<value>Verzögerungszeit für Hotcorner Aktivierung:</value>

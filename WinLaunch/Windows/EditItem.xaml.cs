@@ -28,7 +28,6 @@ namespace WinLaunch
         private string ApplicationPathBackup;
         private string NameBackup;
         private string KeywordsBackup;
-        private string NotesBackup;
         private string IconPathBackup;
         private string ArgumentsBackup;
         private bool RunAsAdminBackup;
@@ -40,7 +39,6 @@ namespace WinLaunch
             ApplicationPathBackup = Item.ApplicationPath;
             NameBackup = Item.Name;
             KeywordsBackup = Item.Keywords;
-            NotesBackup = Item.Notes;
             IconPathBackup = Item.IconPath;
             ArgumentsBackup = Item.Arguments;
             RunAsAdminBackup = Item.RunAsAdmin;
@@ -53,7 +51,6 @@ namespace WinLaunch
             Item.ApplicationPath = ApplicationPathBackup;
             Item.Name = NameBackup;
             Item.Keywords = KeywordsBackup;
-            Item.Notes = NotesBackup;
             Item.IconPath = IconPathBackup;
             Item.Arguments = ArgumentsBackup;
             Item.RunAsAdmin = RunAsAdminBackup;
@@ -198,7 +195,6 @@ namespace WinLaunch
 
             this.NameBox.Text = Item.Name;
             this.KeywordsBox.Text = Item.Keywords;
-            this.AssistantNotesBox.Text = Item.Notes;
 
             string filepath = Item.ApplicationPath;
 
@@ -261,7 +257,6 @@ namespace WinLaunch
         private void ConfirmClicked(object sender, RoutedEventArgs e)
         {
             this.ActiveItem.Name = NameBox.Text;
-            this.ActiveItem.Notes = AssistantNotesBox.Text;
 
             if (this.ActiveItem.IsFolder)
             {

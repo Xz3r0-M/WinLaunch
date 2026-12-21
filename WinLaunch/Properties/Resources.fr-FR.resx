@@ -88,72 +88,6 @@
 	<data name="Arguments" xml:space="preserve">
 		<value>Arguments :</value>
 	</data>
-	<data name="Assistant" xml:space="preserve">
-		<value>Assistant</value>
-	</data>
-	<data name="AssistantClearConversation" xml:space="preserve">
-		<value>Effacer l'historique des conversations</value>
-	</data>
-	<data name="AssistantClose" xml:space="preserve">
-		<value>Fermer l'Assistant WinLaunch</value>
-	</data>
-	<data name="AssistantConnecting" xml:space="preserve">
-		<value>De liaison...</value>
-	</data>
-	<data name="AssistantEnableTTS" xml:space="preserve">
-		<value>Activer la synthèse vocale</value>
-	</data>
-	<data name="AssistantEnterNewPassword" xml:space="preserve">
-		<value>Compte trouvé !\r\nVeuillez saisir un nouveau mot de passe pour votre assistant WinLaunch.</value>
-	</data>
-	<data name="AssistantEnterPassword" xml:space="preserve">
-		<value>Veuillez entrer un mot de passe</value>
-	</data>
-	<data name="AssistantEnterPatreonEmail" xml:space="preserve">
-		<value>Veuillez entrer votre e-mail Patreon</value>
-	</data>
-	<data name="AssistantExecuteCommands" xml:space="preserve">
-		<value>Activer l'exécution des commandes de l'Assistant</value>
-	</data>
-	<data name="AssistantExecutedCommand" xml:space="preserve">
-		<value>Commande exécutée</value>
-	</data>
-	<data name="AssistantLogin" xml:space="preserve">
-		<value>Veuillez vous connecter</value>
-	</data>
-	<data name="AssistantMessage" xml:space="preserve">
-		<value>Message Assistant WinLaunch...</value>
-	</data>
-	<data name="AssistantName" xml:space="preserve">
-		<value>Assistant WinLaunch</value>
-	</data>
-	<data name="AssistantNoPatron" xml:space="preserve">
-		<value>{0} n'est pas membre de WinLaunch Patreon</value>
-	</data>
-	<data name="AssistantResetLogin" xml:space="preserve">
-		<value>Réinitialiser la connexion</value>
-	</data>
-	<data name="AssistantSearchedWeb" xml:space="preserve">
-		<value>J'ai cherché sur le Web</value>
-	</data>
-	<data name="AssistantShowIcon" xml:space="preserve">
-		<value>Afficher l'icône de l'assistant</value>
-	</data>
-	<data name="AssistantTroubleConnecting" xml:space="preserve">
-		<value>Problème de connexion</value>
-	</data>
-	<data name="AssistantUnfollowed" xml:space="preserve">
-		<value>Vous n'êtes plus membre de WinLaunch Patreon,\nveuillez vous inscrire pour accéder à l'assistant WinLaunch</value>
-	</data>
-	<data name="AssistantWelcomeMessage" xml:space="preserve">
-		<value>Comment puis-je vous aider aujourd'hui ?</value>
-	</data>
-	<data name="AssistantWrongPassword" xml:space="preserve">
-		<value>mauvais mot de passe</value>
-	</data>
-	<data name="AssistantYou" xml:space="preserve">
-		<value>Toi</value>
-	</data>
 	<data name="Background" xml:space="preserve">
 		<value>Arrière plan</value>
 	</data>
@@ -303,9 +237,6 @@
 	</data>
 	<data name="General" xml:space="preserve">
 		<value>Général</value>
-	</data>
-	<data name="HideWindow" xml:space="preserve">
-		<value>Masquer la fenêtre</value>
 	</data>
 	<data name="HotCornerDelay" xml:space="preserve">
 		<value>Délai :</value>

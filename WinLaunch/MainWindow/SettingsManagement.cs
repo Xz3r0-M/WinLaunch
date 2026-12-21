@@ -61,7 +61,6 @@ namespace WinLaunch
                 InitMiddleMouseButtonActivator();
                 InitWindowsKeyActivation();
                 InitDoubleKeytapActivation();
-                InitVoiceActivation();
 
                 UpdateGridSettings();
 
@@ -112,7 +111,6 @@ namespace WinLaunch
             UpdateMiddleMouseButtonActivator();
             UpdateWindowsKeyActivation();
             UpdateDoubleKeytapActivation();
-            UpdateVoiceActivation();
 
             UpdateGridSettings();
 
@@ -233,18 +231,6 @@ namespace WinLaunch
             else
             {
                 dka.StopListening();
-            }
-        }
-
-        void UpdateVoiceActivation()
-        {
-            if (Settings.CurrentSettings.VoiceActivation)
-            {
-                voiceActivation.StartListening();
-            }
-            else
-            {
-                voiceActivation.StopListening();
             }
         }
 

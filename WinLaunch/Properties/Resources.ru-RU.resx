@@ -88,72 +88,6 @@
 	<data name="Arguments" xml:space="preserve">
 		<value>Аргументы:</value>
 	</data>
-	<data name="Assistant" xml:space="preserve">
-		<value>Ассистент</value>
-	</data>
-	<data name="AssistantClearConversation" xml:space="preserve">
-		<value>Очистить историю разговоров</value>
-	</data>
-	<data name="AssistantClose" xml:space="preserve">
-		<value>Закрыть Помощник WinLaunch</value>
-	</data>
-	<data name="AssistantConnecting" xml:space="preserve">
-		<value>Подключение...</value>
-	</data>
-	<data name="AssistantEnableTTS" xml:space="preserve">
-		<value>Включить преобразование текста в речь</value>
-	</data>
-	<data name="AssistantEnterNewPassword" xml:space="preserve">
-		<value>Учетная запись найдена!\r\nПожалуйста, введите новый пароль для вашего WinLaunch Assistant.</value>
-	</data>
-	<data name="AssistantEnterPassword" xml:space="preserve">
-		<value>Пожалуйста, введите пароль</value>
-	</data>
-	<data name="AssistantEnterPatreonEmail" xml:space="preserve">
-		<value>Пожалуйста, введите свой адрес электронной почты на Patreon</value>
-	</data>
-	<data name="AssistantExecuteCommands" xml:space="preserve">
-		<value>Включить выполнение команд Ассистента</value>
-	</data>
-	<data name="AssistantExecutedCommand" xml:space="preserve">
-		<value>Выполненная команда</value>
-	</data>
-	<data name="AssistantLogin" xml:space="preserve">
-		<value>Пожалуйста, войдите</value>
-	</data>
-	<data name="AssistantMessage" xml:space="preserve">
-		<value>Сообщение WinLaunch Assistant...</value>
-	</data>
-	<data name="AssistantName" xml:space="preserve">
-		<value>WinLaunch Ассистент</value>
-	</data>
-	<data name="AssistantNoPatron" xml:space="preserve">
-		<value>{0} не является участником WinLaunch Patreon.</value>
-	</data>
-	<data name="AssistantResetLogin" xml:space="preserve">
-		<value>Сбросить логин</value>
-	</data>
-	<data name="AssistantSearchedWeb" xml:space="preserve">
-		<value>Искал в Интернете</value>
-	</data>
-	<data name="AssistantShowIcon" xml:space="preserve">
-		<value>Показать значок помощника</value>
-	</data>
-	<data name="AssistantTroubleConnecting" xml:space="preserve">
-		<value>Проблемы с подключением</value>
-	</data>
-	<data name="AssistantUnfollowed" xml:space="preserve">
-		<value>Вы больше не являетесь участником WinLaunch Patreon,\nприсоединяйтесь, чтобы получить доступ к WinLaunch Assistant.</value>
-	</data>
-	<data name="AssistantWelcomeMessage" xml:space="preserve">
-		<value>Как я могу помочь вам сегодня?</value>
-	</data>
-	<data name="AssistantWrongPassword" xml:space="preserve">
-		<value>неправильный пароль</value>
-	</data>
-	<data name="AssistantYou" xml:space="preserve">
-		<value>Ты</value>
-	</data>
 	<data name="Background" xml:space="preserve">
 		<value>Фон</value>
 	</data>
@@ -303,9 +237,6 @@
 	</data>
 	<data name="General" xml:space="preserve">
 		<value>Основные</value>
-	</data>
-	<data name="HideWindow" xml:space="preserve">
-		<value>Скрыть окно</value>
 	</data>
 	<data name="HotCornerDelay" xml:space="preserve">
 		<value>Задерживать:</value>

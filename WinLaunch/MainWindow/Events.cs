@@ -250,7 +250,7 @@ namespace WinLaunch
         private SBItem LaunchedItem = null;
 
         //handles events from sbm
-        public void ItemActivated(object sender, EventArgs e, bool RunAsAdmin = false, bool closeWindow = true)
+        public void ItemActivated(object sender, EventArgs e, bool RunAsAdmin = false)
         {
             try
             {
@@ -287,7 +287,7 @@ namespace WinLaunch
                         {
                             CleanMemory();
 
-                            if (!Settings.CurrentSettings.DeskMode && closeWindow)
+                            if (!Settings.CurrentSettings.DeskMode)
                             {
                                 StartLaunchAnimations(Item);
                                 LaunchedItem = Item;
@@ -342,8 +342,6 @@ namespace WinLaunch
         {
             WindowRef = this;
 
-            gdAssistant.Visibility = Visibility.Hidden;
-
             //Init DPI Scaling
             MiscUtils.GetDPIScale();
 
@@ -393,9 +391,6 @@ namespace WinLaunch
                             //add default apps
                             AddDefaultApps();
                         }
-
-                        //Init Assistant after loading items because it needs to build item grammar
-                        InitAssistant();
 
                         //fly items in 
                         StartFlyInAnimation();
@@ -497,7 +492,7 @@ namespace WinLaunch
             UpdateWindowPosition();
         }
 
-        private void SBM_ItemsUpdated(object sender, ItemsUpdatedEventArgs e)
+        private void SBM_ItemsUpdated(object sender, EventArgs e)
         {
             if (Settings.CurrentSettings.SortItemsAlphabetically || Settings.CurrentSettings.SortFolderContentsOnly)
             {
@@ -505,39 +500,6 @@ namespace WinLaunch
             }
 
             TriggerSaveItemsDelayed();
-
-            if(e.Action != ItemsUpdatedAction.Moved)
-            {
-                TriggerUpdateAssistantItemsTimer();
-            }
-        }
-
-        DispatcherTimer UpdateAssistantItemsTimer;
-        void TriggerUpdateAssistantItemsTimer()
-        {
-            //start timer to avoid saving items too often
-            if (UpdateAssistantItemsTimer != null)
-            {
-                UpdateAssistantItemsTimer.Stop();
-                UpdateAssistantItemsTimer.Tick -= SaveItemsTimer_Tick;
-                UpdateAssistantItemsTimer = null;
-            }
-
-            UpdateAssistantItemsTimer = new DispatcherTimer();
-            UpdateAssistantItemsTimer.Tick += UpdateAssistantItemsTimer_Tick; ;
-            UpdateAssistantItemsTimer.Interval = TimeSpan.FromSeconds(1);
-            UpdateAssistantItemsTimer.Start();
-        }
-
-        private void UpdateAssistantItemsTimer_Tick(object sender, EventArgs e)
-        {
-            UpdateAssistantItemsTimer.Stop();
-
-            //for now just disconnect / reconnect
-            TransitionAssistantState(AssistantState.Disconnected);
-
-            //update trie
-            RichTextBoxHelper.itemsTrie = SBM.IC.BuildItemTrie();
         }
 
         DispatcherTimer SaveItemsTimer;
@@ -597,8 +559,6 @@ namespace WinLaunch
             }
         }
 
-        bool JustOpened = true;
-
         private void MainWindow_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
         {
             Activate();
@@ -617,31 +577,7 @@ namespace WinLaunch
             }
             else
             {
-                if (currentAssistantState == AssistantState.Login)
-                {
-                    if (JustOpened)
-                    { 
-                        Keyboard.Focus(tbxAssistantEmail);
-                        JustOpened = false;
-                    }
-                }
-                else
-                {
-                    if (AssistantActive)
-                    {
-                        if(JustOpened)
-                        {
-                            Keyboard.Focus(tbAssistant);
-                            JustOpened = false;
-                        }
-                            
-                    }
-                    else
-                    {
-                        Keyboard.Focus(tbSearch);
-                    }
-                }
-                   
+                Keyboard.Focus(tbSearch);
             }
         }
 
@@ -870,43 +806,6 @@ namespace WinLaunch
         }
         #endregion Hotkey
 
-        #region VoiceActivation
-        VoiceActivation voiceActivation = new VoiceActivation();
-
-        void InitVoiceActivation()
-        {
-            voiceActivation.OpenActivated += VoiceActivation_OpenActivated;
-            voiceActivation.CloseActivated += VoiceActivation_CloseActivated;
-
-            if (Settings.CurrentSettings.VoiceActivation)
-            {
-                voiceActivation.StartListening();
-            }
-        }
-
-        private void VoiceActivation_CloseActivated(object sender, EventArgs e)
-        {
-            if (!ActivatorsEnabled)
-                return;
-
-            if (!IsHidden)
-            {
-                ToggleLaunchpad();
-            }
-        }
-
-        private void VoiceActivation_OpenActivated(object sender, EventArgs e)
-        {
-            if (!ActivatorsEnabled)
-                return;
-
-            if (IsHidden)
-            {
-                ToggleLaunchpad();
-            }
-        }
-        #endregion
-
         #endregion Activators
 
         #region Input
@@ -1010,9 +909,6 @@ namespace WinLaunch
 
             if (FolderRenamingActive)
                 return;
-            
-            if (AssistantActive)
-                return;
 
             e.Handled = false;
         }
@@ -1031,9 +927,6 @@ namespace WinLaunch
 
                 return;
             }
-
-            if (AssistantActive)
-                return;
 
             if (e.Key == Key.Left || e.Key == Key.Right || e.Key == Key.Down || e.Key == Key.Up || e.Key == Key.Enter)
             {

@@ -88,72 +88,6 @@
 	<data name="Arguments" xml:space="preserve">
 		<value>参数：</value>
 	</data>
-	<data name="Assistant" xml:space="preserve">
-		<value>助手</value>
-	</data>
-	<data name="AssistantClearConversation" xml:space="preserve">
-		<value>清除对话历史记录</value>
-	</data>
-	<data name="AssistantClose" xml:space="preserve">
-		<value>关闭WinLaunch助手</value>
-	</data>
-	<data name="AssistantConnecting" xml:space="preserve">
-		<value>正在连接...</value>
-	</data>
-	<data name="AssistantEnableTTS" xml:space="preserve">
-		<value>启用文本转语音</value>
-	</data>
-	<data name="AssistantEnterNewPassword" xml:space="preserve">
-		<value>找到帐户！\r\n请输入 WinLaunch 助手的新密码</value>
-	</data>
-	<data name="AssistantEnterPassword" xml:space="preserve">
-		<value>请输入密码</value>
-	</data>
-	<data name="AssistantEnterPatreonEmail" xml:space="preserve">
-		<value>请输入您的 Patreon 电子邮件</value>
-	</data>
-	<data name="AssistantExecuteCommands" xml:space="preserve">
-		<value>启用助手命令执行</value>
-	</data>
-	<data name="AssistantExecutedCommand" xml:space="preserve">
-		<value>执行的命令</value>
-	</data>
-	<data name="AssistantLogin" xml:space="preserve">
-		<value>请登录</value>
-	</data>
-	<data name="AssistantMessage" xml:space="preserve">
-		<value>消息 WinLaunch 助手...</value>
-	</data>
-	<data name="AssistantName" xml:space="preserve">
-		<value>Win启动助手</value>
-	</data>
-	<data name="AssistantNoPatron" xml:space="preserve">
-		<value>{0} 不是 WinLaunch Patreon 的成员</value>
-	</data>
-	<data name="AssistantResetLogin" xml:space="preserve">
-		<value>重置登录</value>
-	</data>
-	<data name="AssistantSearchedWeb" xml:space="preserve">
-		<value>网上搜了一下</value>
-	</data>
-	<data name="AssistantShowIcon" xml:space="preserve">
-		<value>显示助手图标</value>
-	</data>
-	<data name="AssistantTroubleConnecting" xml:space="preserve">
-		<value>连接时出现问题</value>
-	</data>
-	<data name="AssistantUnfollowed" xml:space="preserve">
-		<value>您不再是 WinLaunch Patreon 的成员，\n请加入以访问 WinLaunch Assistant</value>
-	</data>
-	<data name="AssistantWelcomeMessage" xml:space="preserve">
-		<value>今天我能为您提供什么帮助？</value>
-	</data>
-	<data name="AssistantWrongPassword" xml:space="preserve">
-		<value>密码错误</value>
-	</data>
-	<data name="AssistantYou" xml:space="preserve">
-		<value>你</value>
-	</data>
 	<data name="Background" xml:space="preserve">
 		<value>背景</value>
 	</data>
@@ -303,9 +237,6 @@
 	</data>
 	<data name="General" xml:space="preserve">
 		<value>通用</value>
-	</data>
-	<data name="HideWindow" xml:space="preserve">
-		<value>隐藏窗口</value>
 	</data>
 	<data name="HotCornerDelay" xml:space="preserve">
 		<value>延迟：</value>

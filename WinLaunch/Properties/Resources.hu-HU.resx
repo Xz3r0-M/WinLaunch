@@ -88,72 +88,6 @@
 	<data name="Arguments" xml:space="preserve">
 		<value>Értékek</value>
 	</data>
-	<data name="Assistant" xml:space="preserve">
-		<value>Helyettes</value>
-	</data>
-	<data name="AssistantClearConversation" xml:space="preserve">
-		<value>Beszélgetési előzmények törlése</value>
-	</data>
-	<data name="AssistantClose" xml:space="preserve">
-		<value>Zárja be a WinLaunch Assistant alkalmazást</value>
-	</data>
-	<data name="AssistantConnecting" xml:space="preserve">
-		<value>Csatlakozás...</value>
-	</data>
-	<data name="AssistantEnableTTS" xml:space="preserve">
-		<value>Szöveg felolvasásának engedélyezése</value>
-	</data>
-	<data name="AssistantEnterNewPassword" xml:space="preserve">
-		<value>Fiók található!\r\nKérjük, adjon meg egy új jelszót a WinLaunch Assistant számára</value>
-	</data>
-	<data name="AssistantEnterPassword" xml:space="preserve">
-		<value>Adjon meg egy jelszót</value>
-	</data>
-	<data name="AssistantEnterPatreonEmail" xml:space="preserve">
-		<value>Kérjük, adja meg Patreon e-mail címét</value>
-	</data>
-	<data name="AssistantExecuteCommands" xml:space="preserve">
-		<value>Az asszisztens parancs végrehajtásának engedélyezése</value>
-	</data>
-	<data name="AssistantExecutedCommand" xml:space="preserve">
-		<value>Végrehajtott parancs</value>
-	</data>
-	<data name="AssistantLogin" xml:space="preserve">
-		<value>Kérjük jelentkezzen be</value>
-	</data>
-	<data name="AssistantMessage" xml:space="preserve">
-		<value>Üzenet a WinLaunch Assistant...</value>
-	</data>
-	<data name="AssistantName" xml:space="preserve">
-		<value>WinLaunch Assistant</value>
-	</data>
-	<data name="AssistantNoPatron" xml:space="preserve">
-		<value>{0} nem tagja a WinLaunch Patreonnak</value>
-	</data>
-	<data name="AssistantResetLogin" xml:space="preserve">
-		<value>Bejelentkezés visszaállítása</value>
-	</data>
-	<data name="AssistantSearchedWeb" xml:space="preserve">
-		<value>Keresgélt a weben</value>
-	</data>
-	<data name="AssistantShowIcon" xml:space="preserve">
-		<value>Segéd ikon megjelenítése</value>
-	</data>
-	<data name="AssistantTroubleConnecting" xml:space="preserve">
-		<value>Hiba történt a csatlakozással</value>
-	</data>
-	<data name="AssistantUnfollowed" xml:space="preserve">
-		<value>Ön már nem tagja a WinLaunch Patreonnak,\nkérem, csatlakozzon a WinLaunch Assistant eléréséhez</value>
-	</data>
-	<data name="AssistantWelcomeMessage" xml:space="preserve">
-		<value>Hogyan segíthetek ma?</value>
-	</data>
-	<data name="AssistantWrongPassword" xml:space="preserve">
-		<value>rossz jelszó</value>
-	</data>
-	<data name="AssistantYou" xml:space="preserve">
-		<value>te</value>
-	</data>
 	<data name="Background" xml:space="preserve">
 		<value>Háttérkép</value>
 	</data>
@@ -303,9 +237,6 @@
 	</data>
 	<data name="General" xml:space="preserve">
 		<value>Általános</value>
-	</data>
-	<data name="HideWindow" xml:space="preserve">
-		<value>Ablak elrejtése</value>
 	</data>
 	<data name="HotCornerDelay" xml:space="preserve">
 		<value>Késleltetés:</value>

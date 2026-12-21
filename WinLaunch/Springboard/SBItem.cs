@@ -35,8 +35,6 @@ namespace WinLaunch
 
         public string Keywords { get; set; }
 
-        public string Notes { get; set; }
-
         public string ApplicationPath { get; set; }
 
         public string IconPath { get; set; }
@@ -63,12 +61,11 @@ namespace WinLaunch
             ShowClose = false;
         }
 
-        public SBItem(string Name, string Keywords, string Notes, string ApplicationPath, string IconPath, string Arguments, BitmapSource Icon, double XPos = 0.0, double YPos = 0.0)
+        public SBItem(string Name, string Keywords, string ApplicationPath, string IconPath, string Arguments, BitmapSource Icon, double XPos = 0.0, double YPos = 0.0)
         {
             this.IC = new ItemCollection();
             this.Name = Name;
             this.Keywords = Keywords;
-            this.Notes = Notes;
             this.ApplicationPath = ApplicationPath;
             this.IconPath = IconPath;
             this.Arguments = Arguments;
@@ -409,15 +406,6 @@ namespace WinLaunch
 
         public static readonly DependencyProperty TextMarginProperty =
             DependencyProperty.Register("TextMargin", typeof(Thickness), typeof(SBItem), new UIPropertyMetadata(new Thickness(0, 10, 0, 0)));
-
-        public string NotesProp
-        {
-            get { return (string)GetValue(NotesPropProperty); }
-            set { SetValue(NotesPropProperty, value); }
-        }
-
-        public static readonly DependencyProperty NotesPropProperty =
-            DependencyProperty.Register("NotesProp", typeof(string), typeof(SBItem), new PropertyMetadata(""));
         #endregion Icon properties
 
 
@@ -476,9 +464,6 @@ namespace WinLaunch
                 {
                     this.TextVisible = Visibility.Hidden;
                 }
-
-                //update notes
-                this.NotesProp = this.Notes;
 
                 //Update Shadow Opacity
                 this.ShadowOpacity = Theme.CurrentTheme.IconShadowOpacity;

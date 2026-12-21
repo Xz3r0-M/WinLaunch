@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Windows.Input;
 using System.Xml;
@@ -24,18 +23,6 @@ namespace WinLaunch
 
         public bool WatchForDesktopLinks { get; set; }
         public bool DeleteDesktopLinksAfterAdding { get; set; }
-
-        /// <summary>
-        /// Assistant Settings
-        /// </summary>
-        public List<AssistantMemoryItem> AssistantMemoryList { get; set; }
-        public bool AssistantIconVisible { get; set; }
-        public string AssistantUsername { get; set; }
-        public string AssistantPassword { get; set; }
-        public bool AssistantTTS { get; set; }
-        public bool ExecuteAssistantCommands { get; set; }
-        public bool ExecuteAssistantPython { get; set; }
-        public bool AssistantProMode { get; set; }
 
         /// <summary>
         /// version information used to determine if the version changed (updates)
@@ -146,8 +133,6 @@ namespace WinLaunch
 
         public bool GamepadActivation { get; set; }
 
-        public bool VoiceActivation { get; set; }
-
         /// <summary>
         /// Construct a new Settings object
         /// </summary>
@@ -179,12 +164,6 @@ namespace WinLaunch
             ExtensionIconVisible = true;
             SearchBarVisible = true;
             PageIndicatorsVisible = true;
-
-            AssistantMemoryList = new List<AssistantMemoryItem>();
-            AssistantIconVisible = true;
-            AssistantTTS = false;
-            ExecuteAssistantCommands = true;
-            ExecuteAssistantPython = true;
 
             //set default settings
             Columns = 8;
@@ -219,8 +198,6 @@ namespace WinLaunch
             MiddleMouseActivation = MiddleMouseButtonAction.DoubleClicked;
 
             GamepadActivation = false;
-
-            VoiceActivation = false;
         }
 
         /// <summary>

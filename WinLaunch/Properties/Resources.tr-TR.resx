@@ -147,75 +147,6 @@
   <data name="Arguments" xml:space="preserve">
     <value>Argümanlar:</value>
   </data>
-  <data name="Assistant" xml:space="preserve">
-    <value>Asistan</value>
-  </data>
-  <data name="AssistantClearConversation" xml:space="preserve">
-    <value>Konuşma geçmişini temizle</value>
-  </data>
-  <data name="AssistantClose" xml:space="preserve">
-    <value>WinLaunch Assistant'ı kapatın</value>
-  </data>
-  <data name="AssistantConnecting" xml:space="preserve">
-    <value>Bağlanıyor...</value>
-  </data>
-  <data name="AssistantEnableTTS" xml:space="preserve">
-    <value>Metinden konuşmaya etkinleştir</value>
-  </data>
-  <data name="AssistantEnterNewPassword" xml:space="preserve">
-    <value>Hesap Bulundu!\r\nLütfen WinLaunch Asistanınız için yeni bir şifre girin</value>
-  </data>
-  <data name="AssistantEnterPassword" xml:space="preserve">
-    <value>lütfen bir şifre girin</value>
-  </data>
-  <data name="AssistantEnterPatreonEmail" xml:space="preserve">
-    <value>Lütfen Patreon E-Postanızı girin</value>
-  </data>
-  <data name="AssistantExecuteCommands" xml:space="preserve">
-    <value>Asistan komutunun yürütülmesini etkinleştir</value>
-  </data>
-  <data name="AssistantExecutedCommand" xml:space="preserve">
-    <value>Yürütülen Komut</value>
-  </data>
-  <data name="AssistantExecutePython" xml:space="preserve">
-    <value>Asistan Python komutlarını etkinleştir</value>
-  </data>
-  <data name="AssistantLogin" xml:space="preserve">
-    <value>Lütfen giriş yapın</value>
-  </data>
-  <data name="AssistantMessage" xml:space="preserve">
-    <value>Mesaj WinLaunch Asistanı...</value>
-  </data>
-  <data name="AssistantName" xml:space="preserve">
-    <value>WinLaunch Yardımcısı</value>
-  </data>
-  <data name="AssistantNoPatron" xml:space="preserve">
-    <value>{0}, WinLaunch Patreon'un üyesi değil</value>
-  </data>
-  <data name="AssistantResetLogin" xml:space="preserve">
-    <value>Girişi Sıfırla</value>
-  </data>
-  <data name="AssistantSearchedWeb" xml:space="preserve">
-    <value>Web'de arama yaptım</value>
-  </data>
-  <data name="AssistantShowIcon" xml:space="preserve">
-    <value>Asistan simgesini göster</value>
-  </data>
-  <data name="AssistantTroubleConnecting" xml:space="preserve">
-    <value>Bağlanma sorunu</value>
-  </data>
-  <data name="AssistantUnfollowed" xml:space="preserve">
-    <value>Artık WinLaunch Patreon'un üyesi değilsiniz,\nWinLaunch Asistanına erişmek için lütfen katılın</value>
-  </data>
-  <data name="AssistantWelcomeMessage" xml:space="preserve">
-    <value>Size bugün nasıl yardımcı olabilirim?</value>
-  </data>
-  <data name="AssistantWrongPassword" xml:space="preserve">
-    <value>yanlış şifre</value>
-  </data>
-  <data name="AssistantYou" xml:space="preserve">
-    <value>Sen</value>
-  </data>
   <data name="Background" xml:space="preserve">
     <value>Arkaplan</value>
   </data>
@@ -365,9 +296,6 @@
   </data>
   <data name="General" xml:space="preserve">
     <value>Genel</value>
-  </data>
-  <data name="HideWindow" xml:space="preserve">
-    <value>Pencereyi gizle</value>
   </data>
   <data name="HotCornerDelay" xml:space="preserve">
     <value>Gecikme:</value>

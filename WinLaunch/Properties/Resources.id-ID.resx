@@ -88,72 +88,6 @@
 	<data name="Arguments" xml:space="preserve">
 		<value>Argumen:</value>
 	</data>
-	<data name="Assistant" xml:space="preserve">
-		<value>Asisten</value>
-	</data>
-	<data name="AssistantClearConversation" xml:space="preserve">
-		<value>Hapus riwayat Percakapan</value>
-	</data>
-	<data name="AssistantClose" xml:space="preserve">
-		<value>Tutup Asisten WinLaunch</value>
-	</data>
-	<data name="AssistantConnecting" xml:space="preserve">
-		<value>Menghubungkan...</value>
-	</data>
-	<data name="AssistantEnableTTS" xml:space="preserve">
-		<value>Aktifkan teks ke ucapan</value>
-	</data>
-	<data name="AssistantEnterNewPassword" xml:space="preserve">
-		<value>Akun Ditemukan!\r\nSilakan masukkan kata sandi baru untuk Asisten WinLaunch Anda</value>
-	</data>
-	<data name="AssistantEnterPassword" xml:space="preserve">
-		<value>Silakan masukkan kata sandi</value>
-	</data>
-	<data name="AssistantEnterPatreonEmail" xml:space="preserve">
-		<value>Silakan masukkan E-Mail Patreon Anda</value>
-	</data>
-	<data name="AssistantExecuteCommands" xml:space="preserve">
-		<value>Aktifkan eksekusi perintah Asisten</value>
-	</data>
-	<data name="AssistantExecutedCommand" xml:space="preserve">
-		<value>Perintah yang Dieksekusi</value>
-	</data>
-	<data name="AssistantLogin" xml:space="preserve">
-		<value>Silahkan masuk</value>
-	</data>
-	<data name="AssistantMessage" xml:space="preserve">
-		<value>Pesan Asisten WinLaunch...</value>
-	</data>
-	<data name="AssistantName" xml:space="preserve">
-		<value>Asisten Peluncuran Win</value>
-	</data>
-	<data name="AssistantNoPatron" xml:space="preserve">
-		<value>{0} bukan anggota WinLaunch Patreon</value>
-	</data>
-	<data name="AssistantResetLogin" xml:space="preserve">
-		<value>Setel Ulang Masuk</value>
-	</data>
-	<data name="AssistantSearchedWeb" xml:space="preserve">
-		<value>Mencari di web</value>
-	</data>
-	<data name="AssistantShowIcon" xml:space="preserve">
-		<value>Tampilkan ikon asisten</value>
-	</data>
-	<data name="AssistantTroubleConnecting" xml:space="preserve">
-		<value>Terjadi masalah saat menyambung</value>
-	</data>
-	<data name="AssistantUnfollowed" xml:space="preserve">
-		<value>Anda bukan lagi anggota WinLaunch Patreon,\nsilakan bergabung untuk mengakses Asisten WinLaunch</value>
-	</data>
-	<data name="AssistantWelcomeMessage" xml:space="preserve">
-		<value>Apa yang bisa saya bantu hari ini?</value>
-	</data>
-	<data name="AssistantWrongPassword" xml:space="preserve">
-		<value>kata sandi salah</value>
-	</data>
-	<data name="AssistantYou" xml:space="preserve">
-		<value>Anda</value>
-	</data>
 	<data name="Background" xml:space="preserve">
 		<value>Latar belakang</value>
 	</data>
@@ -303,9 +237,6 @@
 	</data>
 	<data name="General" xml:space="preserve">
 		<value>Umum</value>
-	</data>
-	<data name="HideWindow" xml:space="preserve">
-		<value>Sembunyikan jendela</value>
 	</data>
 	<data name="HotCornerDelay" xml:space="preserve">
 		<value>Jeda: </value>
