@@ -565,6 +565,8 @@
   -->
   <PropertyGroup>
     <PostBuildEvent>
+      if not exist "$(TargetDir)language" mkdir "$(TargetDir)language"
+      for /d %%D in ("$(TargetDir)*-*") do (xcopy /E /I /Y "%%D" "$(TargetDir)language\%%~nxD\" &amp; rmdir /S /Q "%%D")
     </PostBuildEvent>
   </PropertyGroup>
 </Project>

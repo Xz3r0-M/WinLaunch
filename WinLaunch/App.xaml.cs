@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
 using System.Windows;
 
 namespace WinLaunch
@@ -8,6 +10,18 @@ namespace WinLaunch
     {
         public App()
         {
+            AppDomain.CurrentDomain.AssemblyResolve += ResolveLanguageAssembly;
+        }
+
+        private static Assembly ResolveLanguageAssembly(object sender, ResolveEventArgs args)
+        {
+            AssemblyName requested = new AssemblyName(args.Name);
+            if (!requested.Name.Equals("WinLaunch.resources", StringComparison.OrdinalIgnoreCase) || requested.CultureInfo == null)
+                return null;
+
+            string culture = requested.CultureInfo.Name;
+            string path = Path.Combine(AppPaths.Root, "language", culture, "WinLaunch.resources.dll");
+            return File.Exists(path) ? Assembly.LoadFrom(path) : null;
         }
 
         private void Application_Startup(object sender, StartupEventArgs e)

@@ -70,14 +70,14 @@ namespace WinLaunch
 
         public static bool IsEULAshown()
         {
-            return File.Exists(System.IO.Path.Combine(AppPaths.Root, "EulaAccepted"));
+            return File.Exists(AppPaths.EulaPath);
         }
 
         public static void SaveEULAshown()
         {
             try
             {
-                File.WriteAllText(System.IO.Path.Combine(AppPaths.Root, "EulaAccepted"), EULAversion.ToString());
+                File.WriteAllText(AppPaths.EulaPath, EULAversion.ToString());
             }
             catch { }
         }
