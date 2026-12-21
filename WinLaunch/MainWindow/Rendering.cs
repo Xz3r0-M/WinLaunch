@@ -16,9 +16,17 @@ namespace WinLaunch
             if (!IsHidden)
             {
                 SBM.Step();
+                StepDrawers();
 
                 UpdateFolderSettings();
                 UpdateAnimations();
+
+                if (LeftDrawer != null && !DrawerDragActive)
+                {
+                    StepDrawerItems(LeftDrawer);
+                    StepDrawerItems(RightDrawer);
+                    StepDrawerItems(TopDrawer);
+                }
 
                 #region empty springboard
 

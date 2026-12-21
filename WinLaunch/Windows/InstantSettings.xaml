@@ -8,16 +8,22 @@
     xmlns:my="clr-namespace:WinLaunch"
     xmlns:sys="clr-namespace:System;assembly=mscorlib"
     Title="{my:Loc Settings}"
-    Width="600"
-    Height="740"
-    MinWidth="600"
+    Width="890"
+    Height="690"
+    MinWidth="680"
+    MinHeight="420"
+    FontFamily="Segoe UI, Microsoft YaHei UI"
+    TextOptions.TextFormattingMode="Display"
+    FontSize="14"
+    Foreground="#202734"
+    Background="#F7F8FB"
     FlowDirection="{my:LocFlow}"
     Icon="/WinLaunch;component/res/Settings.png"
     ResizeMode="CanResize"
     Topmost="True"
     UseLayoutRounding="True"
     WindowStartupLocation="CenterOwner"
-    WindowStyle="ToolWindow">
+    WindowStyle="SingleBorderWindow">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -47,18 +53,9 @@
     </Window.Resources>
 
     <Grid>
-        <TabControl>
+        <TabControl x:Name="Categories" Style="{StaticResource SettingsNavigation}">
             <!--  general  -->
-            <TabItem Height="65">
-                <TabItem.Header>
-                    <StackPanel Orientation="Vertical">
-                        <Image
-                            Height="24"
-                            RenderOptions.BitmapScalingMode="HighQuality"
-                            Source="/WinLaunch;component/res/Settings/general.png" />
-                        <TextBlock HorizontalAlignment="Center" Text="{my:Loc General}" />
-                    </StackPanel>
-                </TabItem.Header>
+            <TabItem Header="{my:Loc General}" Tag="&#xE713;" Background="#7C899B" Style="{StaticResource SettingsCategory}">
 
                 <ScrollViewer>
                     <StackPanel Margin="7,0,0,0">
@@ -152,7 +149,7 @@
                                 </StackPanel>
 
                                 <StackPanel>
-                                    <CheckBox
+                                    <CheckBox Style="{StaticResource SettingsSwitch}"
                                         Margin="0,0,0,2"
                                         Content="{my:Loc AllowFreePlacement}"
                                         IsChecked="{Binding settings.FreeItemPlacement}" />
@@ -168,7 +165,7 @@
                                 </StackPanel>
 
                                 <StackPanel>
-                                    <CheckBox x:Name="cbAutostart"
+                                    <CheckBox Style="{StaticResource SettingsSwitch}" x:Name="cbAutostart"
                                         Margin="0,0,0,2"
                                         Content="{my:Loc StartWithWindows}" />
                                     <TextBlock
@@ -183,7 +180,7 @@
                                 </StackPanel>
 
                                 <StackPanel>
-                                    <CheckBox
+                                    <CheckBox Style="{StaticResource SettingsSwitch}"
                                         Margin="0,0,0,2"
                                         Content="{my:Loc EnableTouchscreen}"
                                         IsChecked="{Binding settings.TabletMode}" />
@@ -199,7 +196,7 @@
                                 </StackPanel>
 
                                 <StackPanel>
-                                    <CheckBox x:Name="cbFillScreen"
+                                    <CheckBox Style="{StaticResource SettingsSwitch}" x:Name="cbFillScreen"
                                         Margin="0,0,0,2"
                                         Content="{my:Loc FillScreen}"
                                         IsChecked="{Binding settings.FillScreen}" />
@@ -215,7 +212,7 @@
                                 </StackPanel>
 
                                 <StackPanel>
-                                    <CheckBox x:Name="cbDeskMode"
+                                    <CheckBox Style="{StaticResource SettingsSwitch}" x:Name="cbDeskMode"
                                         Margin="0,0,0,2"
                                         Content="{my:Loc PinDesktop}" />
                                     <TextBlock
@@ -230,7 +227,7 @@
                                 </StackPanel>
 
                                 <StackPanel>
-                                    <CheckBox
+                                    <CheckBox Style="{StaticResource SettingsSwitch}"
                                         Margin="0,0,0,2"
                                         Content="{my:Loc BlockFullscreen}"
                                         IsChecked="{Binding settings.BlockOnFullscreen}" />
@@ -252,16 +249,7 @@
             </TabItem>
 
             <!--  Items  -->
-            <TabItem Height="65">
-                <TabItem.Header>
-                    <StackPanel Orientation="Vertical">
-                        <Image
-                            Height="24"
-                            RenderOptions.BitmapScalingMode="HighQuality"
-                            Source="/WinLaunch;component/res/Settings/items.png" />
-                        <TextBlock HorizontalAlignment="Center" Text="{my:Loc Items}" />
-                    </StackPanel>
-                </TabItem.Header>
+            <TabItem Header="{my:Loc Items}" Tag="&#xECA5;" Background="#FF9133" Style="{StaticResource SettingsCategory}">
 
                 <ScrollViewer>
                     <StackPanel Margin="7,0,0,0">
@@ -294,14 +282,14 @@
                                     </Grid>
                                 </Button>
 
-                                <CheckBox x:Name="cbSortAlphabetically"
+                                <CheckBox Style="{StaticResource SettingsSwitch}" x:Name="cbSortAlphabetically"
                                     Margin="0,0,0,10"
                                     Content="{my:Loc SortItemsAlphabetically}" />
-                                <CheckBox x:Name="cbSortFolderContentsOnly"
+                                <CheckBox Style="{StaticResource SettingsSwitch}" x:Name="cbSortFolderContentsOnly"
                                     Margin="0,0,0,10"
                                     Content="{my:Loc SortFolderContentsOnly}"
                                     IsChecked="{Binding settings.SortFolderContentsOnly}" />
-                                <CheckBox x:Name="cbSortFoldersFirst"
+                                <CheckBox Style="{StaticResource SettingsSwitch}" x:Name="cbSortFoldersFirst"
                                     Margin="0,0,0,10"
                                     Content="{my:Loc SortFoldersFirst}"
                                     IsChecked="{Binding settings.SortFoldersFirst}"
@@ -313,12 +301,12 @@
                                     HorizontalAlignment="Stretch"
                                     Fill="{StaticResource SeperatorBrush}" />
 
-                                <CheckBox x:Name="cbAddDesktopLinksAutomatically"
+                                <CheckBox Style="{StaticResource SettingsSwitch}" x:Name="cbAddDesktopLinksAutomatically"
                                     Margin="0,0,0,10"
                                     Content="{my:Loc AddDesktopLinks}"
                                     IsChecked="{Binding settings.WatchForDesktopLinks}" />
 
-                                <CheckBox x:Name="cbDeleteDesktopLinksAutomatically"
+                                <CheckBox Style="{StaticResource SettingsSwitch}" x:Name="cbDeleteDesktopLinksAutomatically"
                                     Content="{my:Loc DeleteDesktopLinks}"
                                     IsChecked="{Binding settings.DeleteDesktopLinksAfterAdding}"
                                     IsEnabled="{Binding ElementName=cbAddDesktopLinksAutomatically, Path=IsChecked}" />
@@ -328,24 +316,211 @@
                 </ScrollViewer>
             </TabItem>
 
-            <!--  Multi monitors  -->
-            <TabItem Height="65">
-                <TabItem.Header>
-                    <StackPanel Orientation="Vertical">
-                        <Image
-                            Height="24"
-                            RenderOptions.BitmapScalingMode="HighQuality"
-                            Source="/WinLaunch;component/res/Settings/dualMonitors.ico" />
-                        <TextBlock HorizontalAlignment="Center" Text="{my:Loc MultiMonitors}" />
+            <TabItem x:Name="LayoutTab" Header="{my:Loc MainAndDrawers}" Tag="&#xE8B7;" Background="#2C83F5" Style="{StaticResource SettingsCategory}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Margin="10,0,12,14" FontSize="13" Foreground="#53627A"
+                        Text="{my:Loc LayoutSaveHint}" TextWrapping="Wrap" />
+                    <ScrollViewer x:Name="LayoutScroll" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="7,0,0,0">
+                        <GroupBox Header="{my:Loc MainBoardLayout}">
+                            <StackPanel Margin="8,0">
+                                <DockPanel Height="38">
+                                    <TextBlock DockPanel.Dock="Left" Width="128" VerticalAlignment="Center" Text="{my:Loc Columns}" />
+                                    <TextBlock DockPanel.Dock="Right" Width="80" VerticalAlignment="Center" TextAlignment="Right" Foreground="#465166"
+                                        Text="{Binding ElementName=slColumnsSlider, Path=Value, StringFormat='{}{0:0}'}" />
+                                    <Slider x:Name="slColumnsSlider" Minimum="3" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True"
+                                        VerticalAlignment="Center" SmallChange="1" LargeChange="1" AutomationProperties.Name="{my:Loc Columns}"
+                                        Value="{Binding mainWindow.SBM.GM.Columns, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                </DockPanel>
+                                <DockPanel Height="38">
+                                    <TextBlock DockPanel.Dock="Left" Width="128" VerticalAlignment="Center" Text="{my:Loc Rows}" />
+                                    <TextBlock DockPanel.Dock="Right" Width="80" VerticalAlignment="Center" TextAlignment="Right" Foreground="#465166"
+                                        Text="{Binding ElementName=slRowsSlider, Path=Value, StringFormat='{}{0:0}'}" />
+                                    <Slider x:Name="slRowsSlider" Minimum="3" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True"
+                                        VerticalAlignment="Center" SmallChange="1" LargeChange="1" AutomationProperties.Name="{my:Loc Rows}"
+                                        Value="{Binding mainWindow.SBM.GM.Rows, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                </DockPanel>
+                                <DockPanel Height="38">
+                                    <TextBlock DockPanel.Dock="Left" Width="128" VerticalAlignment="Center" Text="{my:Loc IconSize}" />
+                                    <TextBlock DockPanel.Dock="Right" Width="80" VerticalAlignment="Center" TextAlignment="Right" Foreground="#465166"
+                                        Text="{Binding ElementName=slIconSize, Path=Value, StringFormat='{}{0:0%}'}" />
+                                    <Slider x:Name="slIconSize" Minimum="0.8" Maximum="2" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                        VerticalAlignment="Center" SmallChange="0.05" LargeChange="0.05" AutomationProperties.Name="{my:Loc IconSize}"
+                                        Value="{Binding settings.IconSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                </DockPanel>
+                                <DockPanel Height="38">
+                                    <TextBlock DockPanel.Dock="Left" Width="128" VerticalAlignment="Center" Text="{my:Loc FolderColumns}" />
+                                    <TextBlock DockPanel.Dock="Right" Width="80" VerticalAlignment="Center" TextAlignment="Right" Foreground="#465166"
+                                        Text="{Binding ElementName=slFolderColumnsSlider, Path=Value, StringFormat='{}{0:0}'}" />
+                                    <Slider x:Name="slFolderColumnsSlider" Minimum="3" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True"
+                                        VerticalAlignment="Center" SmallChange="1" LargeChange="1" AutomationProperties.Name="{my:Loc FolderColumns}"
+                                        Value="{Binding mainWindow.SBM.FolderGrid.Columns, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                </DockPanel>
+                            </StackPanel>
+                        </GroupBox>
+                        <TextBlock x:Name="DrawerHeading" Text="{my:Loc EdgeDrawers}" Foreground="#465166"
+                            FontWeight="SemiBold" Margin="4,4,0,7" />
+                        <Border Background="White" BorderBrush="#E0E5EE" BorderThickness="1" CornerRadius="12" Margin="0,0,7,18" Padding="16,10">
+                            <StackPanel>
+                                <CheckBox x:Name="EnableDrawers" Content="{my:Loc EnableDrawers}" IsChecked="{Binding settings.DrawersEnabled}" Style="{StaticResource SettingsSwitch}" />
+                                <TextBlock Text="{my:Loc DrawerHint}" Foreground="#606D82" FontSize="13" TextWrapping="Wrap" Margin="0,4,0,2" />
+                            </StackPanel>
+                        </Border>
+                        <GroupBox Header="{my:Loc DrawerLayout}" IsEnabled="{Binding ElementName=EnableDrawers, Path=IsChecked}">
+                            <TabControl x:Name="DrawerSides" Style="{StaticResource SettingsSegments}" Margin="0,6,0,0">
+                                <TabItem Header="{my:Loc DrawerLeft}" Style="{StaticResource SettingsSegment}">
+                                    <StackPanel Margin="8,0,8,4">
+                                        <DockPanel Height="38">
+                                            <TextBlock DockPanel.Dock="Left" Width="128" VerticalAlignment="Center" Text="{my:Loc DrawerWidth}" />
+                                            <TextBlock DockPanel.Dock="Right" Width="80" VerticalAlignment="Center" TextAlignment="Right" Foreground="#465166"
+                                                Text="{Binding ElementName=LeftDrawerWidthSlider, Path=Value, StringFormat='{}{0:0}'}" />
+                                            <Slider x:Name="LeftDrawerWidthSlider" Minimum="140" Maximum="1600" TickFrequency="10" IsSnapToTickEnabled="True"
+                                                VerticalAlignment="Center" SmallChange="10" LargeChange="10" AutomationProperties.Name="{my:Loc DrawerWidth}"
+                                                Value="{Binding settings.LeftDrawerWidth, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </DockPanel>
+                                        <DockPanel Height="38">
+                                            <TextBlock DockPanel.Dock="Left" Width="128" VerticalAlignment="Center" Text="{my:Loc Columns}" />
+                                            <TextBlock DockPanel.Dock="Right" Width="80" VerticalAlignment="Center" TextAlignment="Right" Foreground="#465166"
+                                                Text="{Binding ElementName=LeftDrawerColumnsSlider, Path=Value, StringFormat='{}{0:0}'}" />
+                                            <Slider x:Name="LeftDrawerColumnsSlider" Minimum="1" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True"
+                                                VerticalAlignment="Center" SmallChange="1" LargeChange="1" AutomationProperties.Name="{my:Loc Columns}"
+                                                Value="{Binding settings.LeftDrawerColumns, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </DockPanel>
+                                        <DockPanel Height="38">
+                                            <TextBlock DockPanel.Dock="Left" Width="128" VerticalAlignment="Center" Text="{my:Loc Rows}" />
+                                            <TextBlock DockPanel.Dock="Right" Width="80" VerticalAlignment="Center" TextAlignment="Right" Foreground="#465166"
+                                                Text="{Binding ElementName=LeftDrawerRowsSlider, Path=Value, StringFormat='{}{0:0}'}" />
+                                            <Slider x:Name="LeftDrawerRowsSlider" Minimum="1" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True"
+                                                VerticalAlignment="Center" SmallChange="1" LargeChange="1" AutomationProperties.Name="{my:Loc Rows}"
+                                                Value="{Binding settings.LeftDrawerRows, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </DockPanel>
+                                        <DockPanel Height="38">
+                                            <TextBlock DockPanel.Dock="Left" Width="128" VerticalAlignment="Center" Text="{my:Loc IconSize}" />
+                                            <TextBlock DockPanel.Dock="Right" Width="80" VerticalAlignment="Center" TextAlignment="Right" Foreground="#465166"
+                                                Text="{Binding ElementName=LeftDrawerIconSizeSlider, Path=Value, StringFormat='{}{0:0%}'}" />
+                                            <Slider x:Name="LeftDrawerIconSizeSlider" Minimum="0.5" Maximum="1.8" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                                VerticalAlignment="Center" SmallChange="0.05" LargeChange="0.05" AutomationProperties.Name="{my:Loc IconSize}"
+                                                Value="{Binding settings.LeftDrawerIconSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </DockPanel>
+                                    </StackPanel>
+                                </TabItem>
+                                <TabItem Header="{my:Loc DrawerTop}" Style="{StaticResource SettingsSegment}">
+                                    <StackPanel Margin="8,0,8,4">
+                                        <DockPanel Height="38">
+                                            <TextBlock DockPanel.Dock="Left" Width="128" VerticalAlignment="Center" Text="{my:Loc DrawerHeight}" />
+                                            <TextBlock DockPanel.Dock="Right" Width="80" VerticalAlignment="Center" TextAlignment="Right" Foreground="#465166"
+                                                Text="{Binding ElementName=TopDrawerHeightSlider, Path=Value, StringFormat='{}{0:0}'}" />
+                                            <Slider x:Name="TopDrawerHeightSlider" Minimum="140" Maximum="1000" TickFrequency="10" IsSnapToTickEnabled="True"
+                                                VerticalAlignment="Center" SmallChange="10" LargeChange="10" AutomationProperties.Name="{my:Loc DrawerHeight}"
+                                                Value="{Binding settings.TopDrawerHeight, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </DockPanel>
+                                        <DockPanel Height="38">
+                                            <TextBlock DockPanel.Dock="Left" Width="128" VerticalAlignment="Center" Text="{my:Loc Columns}" />
+                                            <TextBlock DockPanel.Dock="Right" Width="80" VerticalAlignment="Center" TextAlignment="Right" Foreground="#465166"
+                                                Text="{Binding ElementName=TopDrawerColumnsSlider, Path=Value, StringFormat='{}{0:0}'}" />
+                                            <Slider x:Name="TopDrawerColumnsSlider" Minimum="1" Maximum="18" TickFrequency="1" IsSnapToTickEnabled="True"
+                                                VerticalAlignment="Center" SmallChange="1" LargeChange="1" AutomationProperties.Name="{my:Loc Columns}"
+                                                Value="{Binding settings.TopDrawerColumns, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </DockPanel>
+                                        <DockPanel Height="38">
+                                            <TextBlock DockPanel.Dock="Left" Width="128" VerticalAlignment="Center" Text="{my:Loc Rows}" />
+                                            <TextBlock DockPanel.Dock="Right" Width="80" VerticalAlignment="Center" TextAlignment="Right" Foreground="#465166"
+                                                Text="{Binding ElementName=TopDrawerRowsSlider, Path=Value, StringFormat='{}{0:0}'}" />
+                                            <Slider x:Name="TopDrawerRowsSlider" Minimum="1" Maximum="8" TickFrequency="1" IsSnapToTickEnabled="True"
+                                                VerticalAlignment="Center" SmallChange="1" LargeChange="1" AutomationProperties.Name="{my:Loc Rows}"
+                                                Value="{Binding settings.TopDrawerRows, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </DockPanel>
+                                        <DockPanel Height="38">
+                                            <TextBlock DockPanel.Dock="Left" Width="128" VerticalAlignment="Center" Text="{my:Loc IconSize}" />
+                                            <TextBlock DockPanel.Dock="Right" Width="80" VerticalAlignment="Center" TextAlignment="Right" Foreground="#465166"
+                                                Text="{Binding ElementName=TopDrawerIconSizeSlider, Path=Value, StringFormat='{}{0:0%}'}" />
+                                            <Slider x:Name="TopDrawerIconSizeSlider" Minimum="0.5" Maximum="1.8" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                                VerticalAlignment="Center" SmallChange="0.05" LargeChange="0.05" AutomationProperties.Name="{my:Loc IconSize}"
+                                                Value="{Binding settings.TopDrawerIconSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </DockPanel>
+                                    </StackPanel>
+                                </TabItem>
+                                <TabItem Header="{my:Loc DrawerRight}" Style="{StaticResource SettingsSegment}">
+                                    <StackPanel Margin="8,0,8,4">
+                                        <DockPanel Height="38">
+                                            <TextBlock DockPanel.Dock="Left" Width="128" VerticalAlignment="Center" Text="{my:Loc DrawerWidth}" />
+                                            <TextBlock DockPanel.Dock="Right" Width="80" VerticalAlignment="Center" TextAlignment="Right" Foreground="#465166"
+                                                Text="{Binding ElementName=RightDrawerWidthSlider, Path=Value, StringFormat='{}{0:0}'}" />
+                                            <Slider x:Name="RightDrawerWidthSlider" Minimum="140" Maximum="1600" TickFrequency="10" IsSnapToTickEnabled="True"
+                                                VerticalAlignment="Center" SmallChange="10" LargeChange="10" AutomationProperties.Name="{my:Loc DrawerWidth}"
+                                                Value="{Binding settings.RightDrawerWidth, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </DockPanel>
+                                        <DockPanel Height="38">
+                                            <TextBlock DockPanel.Dock="Left" Width="128" VerticalAlignment="Center" Text="{my:Loc Columns}" />
+                                            <TextBlock DockPanel.Dock="Right" Width="80" VerticalAlignment="Center" TextAlignment="Right" Foreground="#465166"
+                                                Text="{Binding ElementName=RightDrawerColumnsSlider, Path=Value, StringFormat='{}{0:0}'}" />
+                                            <Slider x:Name="RightDrawerColumnsSlider" Minimum="1" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True"
+                                                VerticalAlignment="Center" SmallChange="1" LargeChange="1" AutomationProperties.Name="{my:Loc Columns}"
+                                                Value="{Binding settings.RightDrawerColumns, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </DockPanel>
+                                        <DockPanel Height="38">
+                                            <TextBlock DockPanel.Dock="Left" Width="128" VerticalAlignment="Center" Text="{my:Loc Rows}" />
+                                            <TextBlock DockPanel.Dock="Right" Width="80" VerticalAlignment="Center" TextAlignment="Right" Foreground="#465166"
+                                                Text="{Binding ElementName=RightDrawerRowsSlider, Path=Value, StringFormat='{}{0:0}'}" />
+                                            <Slider x:Name="RightDrawerRowsSlider" Minimum="1" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True"
+                                                VerticalAlignment="Center" SmallChange="1" LargeChange="1" AutomationProperties.Name="{my:Loc Rows}"
+                                                Value="{Binding settings.RightDrawerRows, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </DockPanel>
+                                        <DockPanel Height="38">
+                                            <TextBlock DockPanel.Dock="Left" Width="128" VerticalAlignment="Center" Text="{my:Loc IconSize}" />
+                                            <TextBlock DockPanel.Dock="Right" Width="80" VerticalAlignment="Center" TextAlignment="Right" Foreground="#465166"
+                                                Text="{Binding ElementName=RightDrawerIconSizeSlider, Path=Value, StringFormat='{}{0:0%}'}" />
+                                            <Slider x:Name="RightDrawerIconSizeSlider" Minimum="0.5" Maximum="1.8" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                                VerticalAlignment="Center" SmallChange="0.05" LargeChange="0.05" AutomationProperties.Name="{my:Loc IconSize}"
+                                                Value="{Binding settings.RightDrawerIconSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                        </DockPanel>
+                                    </StackPanel>
+                                </TabItem>
+                            </TabControl>
+                        </GroupBox>
+                        <GroupBox Header="{my:Loc DrawerTiming}" IsEnabled="{Binding ElementName=EnableDrawers, Path=IsChecked}">
+                            <StackPanel Margin="8,0">
+                                <DockPanel Height="38">
+                                    <TextBlock DockPanel.Dock="Left" Width="128" VerticalAlignment="Center" Text="{my:Loc DrawerOpenTime}" />
+                                    <TextBlock DockPanel.Dock="Right" Width="80" VerticalAlignment="Center" TextAlignment="Right" Foreground="#465166"
+                                        Text="{Binding ElementName=DrawerOpenDelaySlider, Path=Value, StringFormat='{}{0:0.00 s}'}" />
+                                    <Slider x:Name="DrawerOpenDelaySlider" Minimum="0" Maximum="1" TickFrequency="0.01" IsSnapToTickEnabled="True"
+                                        VerticalAlignment="Center" SmallChange="0.01" LargeChange="0.01" AutomationProperties.Name="{my:Loc DrawerOpenTime}"
+                                        Value="{Binding settings.DrawerOpenDelay, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                </DockPanel>
+                                <DockPanel Height="38">
+                                    <TextBlock DockPanel.Dock="Left" Width="128" VerticalAlignment="Center" Text="{my:Loc DrawerCloseTime}" />
+                                    <TextBlock DockPanel.Dock="Right" Width="80" VerticalAlignment="Center" TextAlignment="Right" Foreground="#465166"
+                                        Text="{Binding ElementName=DrawerCloseDelaySlider, Path=Value, StringFormat='{}{0:0.00 s}'}" />
+                                    <Slider x:Name="DrawerCloseDelaySlider" Minimum="0" Maximum="2" TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                        VerticalAlignment="Center" SmallChange="0.05" LargeChange="0.05" AutomationProperties.Name="{my:Loc DrawerCloseTime}"
+                                        Value="{Binding settings.DrawerCloseDelay, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                </DockPanel>
+                                <DockPanel Height="38">
+                                    <TextBlock DockPanel.Dock="Left" Width="128" VerticalAlignment="Center" Text="{my:Loc DrawerPeek}" />
+                                    <TextBlock DockPanel.Dock="Right" Width="80" VerticalAlignment="Center" TextAlignment="Right" Foreground="#465166"
+                                        Text="{Binding ElementName=DrawerPeekSizeSlider, Path=Value, StringFormat='{}{0:0}'}" />
+                                    <Slider x:Name="DrawerPeekSizeSlider" Minimum="2" Maximum="14" TickFrequency="1" IsSnapToTickEnabled="True"
+                                        VerticalAlignment="Center" SmallChange="1" LargeChange="1" AutomationProperties.Name="{my:Loc DrawerPeek}"
+                                        Value="{Binding settings.DrawerPeekSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                </DockPanel>
+                            </StackPanel>
+                        </GroupBox>
+                        <TextBlock Margin="4,0,10,8" FontSize="13" Foreground="#606D82" Text="{my:Loc DrawerFit}" TextWrapping="Wrap" />
                     </StackPanel>
-                </TabItem.Header>
+                    </ScrollViewer>
+                </DockPanel>
+            </TabItem>
+
+            <!--  Multi monitors  -->
+            <TabItem Header="{my:Loc MultiMonitors}" Tag="&#xE7F4;" Background="#6277DC" Style="{StaticResource SettingsCategory}">
 
                 <ScrollViewer>
                     <StackPanel Margin="7,0,0,0">
                         <GroupBox Header="{my:Loc Options}">
                             <StackPanel Margin="10">
                                 <StackPanel>
-                                    <CheckBox
+                                    <CheckBox Style="{StaticResource SettingsSwitch}"
                                         Margin="0,0,0,2"
                                         Content="{my:Loc OpenOnActiveMonitor}"
                                         IsChecked="{Binding settings.OpenOnActiveDesktop}" />
@@ -368,23 +543,14 @@
             </TabItem>
 
             <!--  activation  -->
-            <TabItem Height="65">
-                <TabItem.Header>
-                    <StackPanel Orientation="Vertical">
-                        <Image
-                            Height="24"
-                            RenderOptions.BitmapScalingMode="HighQuality"
-                            Source="/WinLaunch;component/res/Settings/lightning.png" />
-                        <TextBlock HorizontalAlignment="Center" Text="{my:Loc Activation}" />
-                    </StackPanel>
-                </TabItem.Header>
+            <TabItem Header="{my:Loc Activation}" Tag="&#xE945;" Background="#27B48B" Style="{StaticResource SettingsCategory}">
 
                 <ScrollViewer>
                     <StackPanel Margin="7,0,0,0">
                         <GroupBox Header="{my:Loc HotKeyActivation}">
                             <StackPanel Margin="10">
                                 <StackPanel>
-                                    <CheckBox x:Name="cbEnableHotkey"
+                                    <CheckBox Style="{StaticResource SettingsSwitch}" x:Name="cbEnableHotkey"
                                         Margin="0,0,0,2"
                                         Content="{my:Loc EnableHotKey}"
                                         IsChecked="{Binding settings.HotKeyEnabled}" />
@@ -445,7 +611,7 @@
 
                         <GroupBox Header="{my:Loc HotCornersActivation}">
                             <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                                <CheckBox x:Name="cbEnabledHotCorner"
+                                <CheckBox Style="{StaticResource SettingsSwitch}" x:Name="cbEnabledHotCorner"
                                     Margin="8"
                                     Content="{my:Loc EnableHotCorner}"
                                     IsChecked="{Binding settings.HotCornersEnabled}" />
@@ -518,15 +684,15 @@
                         <GroupBox Header="{my:Loc KeyActivation}">
                             <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                                 <StackPanel>
-                                    <CheckBox x:Name="cbEnableWindowsKeyActivation"
+                                    <CheckBox Style="{StaticResource SettingsSwitch}" x:Name="cbEnableWindowsKeyActivation"
                                         Margin="8,8,0,8"
                                         Content="{my:Loc EnableWindowsKey}"
                                         IsChecked="{Binding settings.WindowsKeyActivationEnabled}" />
-                                    <CheckBox
+                                    <CheckBox Style="{StaticResource SettingsSwitch}"
                                         Margin="8,0,0,8"
                                         Content="{my:Loc EnableCtrlDoubleTap}"
                                         IsChecked="{Binding settings.DoubleTapCtrlActivationEnabled}" />
-                                    <CheckBox
+                                    <CheckBox Style="{StaticResource SettingsSwitch}"
                                         Margin="8,0,0,8"
                                         Content="{my:Loc EnableAltDoubleTap}"
                                         IsChecked="{Binding settings.DoubleTapAltActivationEnabled}" />
@@ -538,64 +704,10 @@
             </TabItem>
 
             <!--  look & feel  -->
-            <TabItem Height="65">
-                <TabItem.Header>
-                    <StackPanel Orientation="Vertical">
-                        <Image
-                            Height="24"
-                            RenderOptions.BitmapScalingMode="HighQuality"
-                            Source="/WinLaunch;component/res/Settings/themes.png" />
-                        <TextBlock HorizontalAlignment="Center" Text="{my:Loc LookAndFeel}" />
-                    </StackPanel>
-                </TabItem.Header>
+            <TabItem Header="{my:Loc LookAndFeel}" Tag="&#xE790;" Background="#A068E3" Style="{StaticResource SettingsCategory}">
 
-                <TabControl Margin="5" Style="{StaticResource OSXTabBar}">
-                    <TabItem Header="{my:Loc ColumnsAndRows}" Style="{StaticResource OSXTabBarItemLeft}">
-                        <ScrollViewer>
-                            <StackPanel Margin="7,0,0,0">
-                                <GroupBox Header="{my:Loc ColumnsAndRows}">
-                                    <StackPanel Margin="10">
-                                        <TextBlock HorizontalAlignment="Center" Text="{my:Loc Columns}" />
-                                        <Slider x:Name="slColumnsSlider"
-                                            IsSnapToTickEnabled="True"
-                                            Maximum="20"
-                                            Minimum="3"
-                                            TickPlacement="BottomRight"
-                                            Ticks="3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20"
-                                            Value="{Binding mainWindow.SBM.GM.Columns}" />
-
-                                        <TextBlock
-                                            Margin="0,10,0,0"
-                                            HorizontalAlignment="Center"
-                                            Text="{my:Loc Rows}" />
-                                        <Slider x:Name="slRowsSlider"
-                                            IsSnapToTickEnabled="True"
-                                            Maximum="10"
-                                            Minimum="3"
-                                            TickPlacement="BottomRight"
-                                            Ticks="3, 4, 5, 6, 7, 8, 9, 10"
-                                            Value="{Binding mainWindow.SBM.GM.Rows}" />
-                                    </StackPanel>
-                                </GroupBox>
-
-                                <GroupBox Header="{my:Loc FolderColumns}">
-                                    <StackPanel Margin="10">
-                                        <TextBlock HorizontalAlignment="Center" Text="{my:Loc Columns}" />
-                                        <Slider x:Name="slFolderColumnsSlider"
-                                            IsSnapToTickEnabled="True"
-                                            Maximum="20"
-                                            Minimum="3"
-                                            TickPlacement="BottomRight"
-                                            Ticks="3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20"
-                                            Value="{Binding mainWindow.SBM.FolderGrid.Columns}" />
-                                    </StackPanel>
-                                </GroupBox>
-                            </StackPanel>
-                        </ScrollViewer>
-                    </TabItem>
-
-
-                    <TabItem Header="{my:Loc Themes}" Style="{StaticResource OSXTabBarItemCenter}">
+                <TabControl Style="{StaticResource SettingsSegments}">
+                    <TabItem Header="{my:Loc Themes}" Style="{StaticResource SettingsSegment}">
                         <ScrollViewer>
                             <StackPanel Margin="7,0,0,0">
                                 <GroupBox Header="{my:Loc Themes}">
@@ -612,25 +724,12 @@
                         </ScrollViewer>
                     </TabItem>
 
-                    <TabItem Header="{my:Loc Icons}" Style="{StaticResource OSXTabBarItemCenter}">
+                    <TabItem Header="{my:Loc Icons}" Style="{StaticResource SettingsSegment}">
                         <ScrollViewer>
                             <StackPanel Margin="7,0,0,0">
                                 <GroupBox Header="{my:Loc Icons}">
                                     <StackPanel Margin="10">
-                                        <TextBlock HorizontalAlignment="Center" Text="{my:Loc IconSize}" />
-                                        <Slider x:Name="slIconSize"
-                                            IsSnapToTickEnabled="True"
-                                            Maximum="2.0"
-                                            Minimum="0.8"
-                                            SmallChange="0.05"
-                                            TickFrequency="0.05"
-                                            TickPlacement="BottomRight"
-                                            Value="{Binding settings.IconSize}" />
-
-                                        <TextBlock
-                                            Margin="0,10,0,0"
-                                            HorizontalAlignment="Center"
-                                            Text="{my:Loc IconShadowOpacity}" />
+                                        <TextBlock HorizontalAlignment="Center" Text="{my:Loc IconShadowOpacity}" />
                                         <Slider x:Name="slIconShadowOpacity"
                                             IsSnapToTickEnabled="True"
                                             Maximum="1.0"
@@ -640,12 +739,12 @@
                                             TickPlacement="BottomRight"
                                             Value="{Binding theme.IconShadowOpacity}" />
 
-                                        <CheckBox x:Name="cbShowItemIconText"
+                                        <CheckBox Style="{StaticResource SettingsSwitch}" x:Name="cbShowItemIconText"
                                             Margin="0,15,0,10"
                                             Content="{my:Loc ShowItemText}"
                                             IsChecked="{Binding settings.ShowItemIconText}" />
 
-                                        <CheckBox x:Name="cbShowFolderIconText"
+                                        <CheckBox Style="{StaticResource SettingsSwitch}" x:Name="cbShowFolderIconText"
                                             Margin="0,0,0,10"
                                             Content="{my:Loc ShowFolderText}"
                                             IsChecked="{Binding settings.ShowFolderIconText}" />
@@ -684,13 +783,13 @@
                         </ScrollViewer>
                     </TabItem>
 
-                    <TabItem Header="{my:Loc Background}" Style="{StaticResource OSXTabBarItemCenter}">
+                    <TabItem Header="{my:Loc Background}" Style="{StaticResource SettingsSegment}">
                         <ScrollViewer>
                             <StackPanel Margin="7,0,0,0">
                                 <GroupBox Header="{my:Loc Background}">
                                     <StackPanel Margin="10">
                                         <StackPanel x:Name="spAero">
-                                            <CheckBox x:Name="cbEnableAero"
+                                            <CheckBox Style="{StaticResource SettingsSwitch}" x:Name="cbEnableAero"
                                                 Margin="0,0,0,2"
                                                 Content="{my:Loc EnableAero}"
                                                 IsChecked="{Binding theme.UseAeroBlur}" />
@@ -700,7 +799,7 @@
                                                 Text="{my:Loc EnableAeroInfo}"
                                                 TextWrapping="WrapWithOverflow" />
 
-                                            <CheckBox x:Name="cbEnableAcrylic"
+                                            <CheckBox Style="{StaticResource SettingsSwitch}" x:Name="cbEnableAcrylic"
                                                 Margin="0,0,0,2"
                                                 Content="{my:Loc EnableAcrylic}"
                                                 IsChecked="{Binding theme.UseAcrylic}" />
@@ -739,7 +838,7 @@
                                                 TickPlacement="BottomRight"
                                                 Value="{Binding theme.BackgroundBlurRadius}" />
 
-                                            <CheckBox x:Name="cbEnableCustomBackground"
+                                            <CheckBox Style="{StaticResource SettingsSwitch}" x:Name="cbEnableCustomBackground"
                                                 Margin="0,0,0,2"
                                                 Content="{my:Loc UseCustomBackground}"
                                                 IsChecked="{Binding theme.UseCustomBackground}" />
@@ -756,23 +855,23 @@
                         </ScrollViewer>
                     </TabItem>
 
-                    <TabItem Header="{my:Loc Interface}" Style="{StaticResource OSXTabBarItemRight}">
+                    <TabItem Header="{my:Loc Interface}" Style="{StaticResource SettingsSegment}">
                         <ScrollViewer>
                             <StackPanel Margin="7,0,0,0">
                                 <GroupBox Header="{my:Loc Interface}">
                                     <StackPanel Margin="10">
 
-                                        <CheckBox x:Name="cbShowExtensionIcon"
+                                        <CheckBox Style="{StaticResource SettingsSwitch}" x:Name="cbShowExtensionIcon"
                                             Margin="0,0,0,10"
                                             Content="{my:Loc ShowExtensionIcon}"
                                             IsChecked="{Binding settings.ExtensionIconVisible}" />
 
-                                        <CheckBox x:Name="cbShowSearchBar"
+                                        <CheckBox Style="{StaticResource SettingsSwitch}" x:Name="cbShowSearchBar"
                                             Margin="0,0,0,10"
                                             Content="{my:Loc ShowSearchBar}"
                                             IsChecked="{Binding settings.SearchBarVisible}" />
 
-                                        <CheckBox x:Name="cbShowPageIndicators"
+                                        <CheckBox Style="{StaticResource SettingsSwitch}" x:Name="cbShowPageIndicators"
                                             Margin="0,0,0,0"
                                             Content="{my:Loc ShowPageIndicators}"
                                             IsChecked="{Binding settings.PageIndicatorsVisible}" />
@@ -786,16 +885,7 @@
             </TabItem>
 
             <!--  about  -->
-            <TabItem Height="65">
-                <TabItem.Header>
-                    <StackPanel Orientation="Vertical">
-                        <Image
-                            Height="24"
-                            RenderOptions.BitmapScalingMode="HighQuality"
-                            Source="/WinLaunch;component/res/Settings/about.ico" />
-                        <TextBlock HorizontalAlignment="Center" Text="{my:Loc About}" />
-                    </StackPanel>
-                </TabItem.Header>
+            <TabItem Header="{my:Loc About}" Tag="&#xE946;" Background="#75839B" Style="{StaticResource SettingsCategory}">
 
                 <ScrollViewer>
                     <StackPanel Margin="7,0,0,0">

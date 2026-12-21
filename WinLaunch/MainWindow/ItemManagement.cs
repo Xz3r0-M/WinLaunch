@@ -15,8 +15,7 @@ namespace WinLaunch
 
         private void StartDesktopWatcher()
         {
-            StopDesktopWatcher();
-
+            if (desktopWatcher != null) return;
             desktopWatcher = new DesktopFileWatcher();
             desktopWatcher.FilesAdded += desktopWatcher_FilesAdded;
         }
@@ -26,6 +25,7 @@ namespace WinLaunch
             if (desktopWatcher != null)
             {
                 desktopWatcher.FilesAdded -= desktopWatcher_FilesAdded;
+                desktopWatcher.Dispose();
                 desktopWatcher = null;
             }
         }
@@ -401,6 +401,14 @@ namespace WinLaunch
 
             if (item == null)
                 return;
+
+            DrawerBoard drawerTarget = GetActiveDrawerTarget();
+            if (drawerTarget != null)
+            {
+                AddFileToDrawer(item, drawerTarget);
+                SetDrawerAddTarget(null);
+                return;
+            }
 
             SBM.AddItem(item, (int)SBM.SP.CurrentPage, -1);
         }

@@ -70,6 +70,22 @@ namespace WinLaunch
             }
         }
 
+        public List<ICItem> ToSerializableList()
+        {
+            List<ICItem> result = new List<ICItem>();
+            TranslateToSerializableFormat(result);
+            return result;
+        }
+
+        public void LoadFromSerializableList(List<ICItem> items)
+        {
+            Items.Clear();
+            if (items == null)
+                return;
+
+            DeserializeToItems(items);
+        }
+
         #region Image Loading
 
         public static bool IsInCache(string path)

@@ -270,6 +270,12 @@ namespace WinLaunch
             //set presentersize
             this.CanvasScale.ScaleX = scale;
             this.CanvasScale.ScaleY = scale;
+
+            // Drawer boards are initialized while the window is still hidden
+            // with a zero-sized surface. Recalculate their real geometry after
+            // every fullscreen/desktop reposition.
+            if (LeftDrawer != null)
+                UpdateDrawerLayout();
         }
 
         private Rect GetDeskModeRectLegacy()
@@ -492,6 +498,7 @@ namespace WinLaunch
                 }
             })));
 
+            KeepWindowVisibleThread.IsBackground = true;
             KeepWindowVisibleThread.Start();
 
             UpdateDeskModeRectTimer = new DispatcherTimer();
@@ -719,6 +726,7 @@ namespace WinLaunch
 
         private void HideWindow()
         {
+            CloseAllDrawersInstant();
             this.WindowStyle = System.Windows.WindowStyle.None;
             this.Hide();
             IsHidden = true;
@@ -741,8 +749,6 @@ namespace WinLaunch
             }
 
             SBM.UnselectItem();
-
-            CleanMemory();
 
             //hide if shown and show if hidden
             if (this.Visibility == System.Windows.Visibility.Hidden)

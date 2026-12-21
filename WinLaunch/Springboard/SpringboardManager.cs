@@ -58,6 +58,11 @@ namespace WinLaunch
         //moving an item?
         public bool Moving = false;
 
+        public void NotifyItemsChanged()
+        {
+            ItemsUpdated?.Invoke(this, EventArgs.Empty);
+        }
+
         #region Timers
 
         //timer settings
@@ -375,6 +380,55 @@ namespace WinLaunch
             SP.TotalPages = GM.GetUsedPages();
 
             ItemsUpdated(this, EventArgs.Empty);
+        }
+
+        public SBItem DetachMovingItemForExternalBoard()
+        {
+            if (!Moving || HoldItem == null || FolderOpen)
+                return null;
+
+            SBItem item = HoldItem;
+            int gridIndex = item.GridIndex;
+            int page = item.Page;
+
+            Moving = false;
+            MoveItemAttempt = false;
+            MoveItemTimer.Stop();
+            ResetChangeGridPositionAttempt();
+            LastHoveredItem = null;
+
+            IC.Items.Remove(item);
+            GM.RemoveGridCell(gridIndex, page, Settings.CurrentSettings.FreeItemPlacement);
+            if (container.Contains(item.ContentRef))
+                container.Remove(item.ContentRef);
+
+            // The window handles cross-board drops before MouseUp can remove
+            // the pressed shader. Clear both the effect and drag animation state.
+            item.SetDarkness(0);
+            item.ContentRef.IsHitTestVisible = true;
+            item.OpacityAnim.Value = 1.0;
+            item.ScaleAnim.Value = 1.0;
+            item.TextOpacityAnim.Value = 1.0;
+            item.ClearOffsetPosition();
+            item.ClearFixPosition();
+            item.ZIndex = BackgroundIcon;
+            HoldItem = null;
+            SP.TotalPages = Math.Max(1, GM.GetUsedPages());
+            Host.UpdateLayout();
+            return item;
+        }
+
+        public void AddExternalItemToMain(SBItem item, int gridIndex = -1)
+        {
+            if (item == null)
+                return;
+
+            item.IconSizeOverride = double.NaN;
+            item.UpdateIcon();
+            item.UnsetClip();
+            AddItemToSpringboard(item, SP.CurrentPage, gridIndex);
+            GM.SetGridPositions(0, 0, true);
+            NotifyItemsChanged();
         }
 
         public void RemoveItemFromSB(SBItem Item)

@@ -189,6 +189,8 @@
     <Compile Include="MainWindow\Rendering.cs" />
     <Compile Include="MainWindow\SettingsManagement.cs" />
     <Compile Include="MainWindow\WindowManagement.cs" />
+    <Compile Include="MainWindow\DrawerManager.cs" />
+    <Compile Include="MainWindow\DrawerInput.cs" />
     <Compile Include="AppPaths.cs" />
     <Compile Include="Utils\ConfigurationBackup.cs" />
     <Compile Include="Properties\Resources.Designer.cs">
@@ -238,6 +240,8 @@
     <Compile Include="Settings.cs" />
     <Compile Include="Springboard\Folders.cs" />
     <Compile Include="Springboard\SpringboardManager.cs" />
+    <Compile Include="Springboard\DrawerBoard.cs" />
+    <Compile Include="DrawerDataStore.cs" />
     <Compile Include="Utils\Utils.cs" />
     <Compile Include="Windows\Welcome.xaml.cs">
       <DependentUpon>Welcome.xaml</DependentUpon>

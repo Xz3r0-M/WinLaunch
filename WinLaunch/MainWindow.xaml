@@ -12,6 +12,8 @@
     FontFamily="res/Fonts/SF-Pro-Display-Regular.otf#SF Pro Display"
     Icon="/WinLaunch;component/Images/icon.ico"
     ResizeMode="NoResize"
+    PreviewMouseMove="MainWindow_PreviewMouseMove"
+    PreviewMouseUp="MainWindow_PreviewMouseUp"
     UseLayoutRounding="True"
     WindowStyle="None">
 
@@ -22,6 +24,61 @@
 
                 <ResourceDictionary>
                     <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+                    <Style x:Key="DrawerShell" TargetType="Border">
+                        <Setter Property="Panel.ZIndex" Value="20" />
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Setter Property="CornerRadius" Value="24" />
+                        <Setter Property="Opacity" Value="{Binding ElementName=MainCanvas, Path=Opacity}" />
+                    </Style>
+                    <!-- Only the sampled background is blurred, never the icons or the rim. -->
+                    <Style x:Key="DrawerFrost" TargetType="Border">
+                        <Setter Property="IsHitTestVisible" Value="False" />
+                        <Setter Property="Margin" Value="-28" />
+                        <Setter Property="Effect">
+                            <Setter.Value>
+                                <BlurEffect Radius="26" KernelType="Gaussian" RenderingBias="Performance" />
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                    <Style x:Key="DrawerSurface" TargetType="Border">
+                        <Setter Property="IsHitTestVisible" Value="False" />
+                        <Setter Property="CornerRadius" Value="24" />
+                        <Setter Property="BorderThickness" Value="1" />
+                        <Setter Property="BorderBrush">
+                            <Setter.Value>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0.75,1">
+                                    <GradientStop Color="#BCFFFFFF" Offset="0" />
+                                    <GradientStop Color="#48F2F7FF" Offset="0.48" />
+                                    <GradientStop Color="#30C0D9FF" Offset="0.78" />
+                                    <GradientStop Color="#78FFFFFF" Offset="1" />
+                                </LinearGradientBrush>
+                            </Setter.Value>
+                        </Setter>
+                        <Setter Property="Background">
+                            <Setter.Value>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0.45,1">
+                                    <GradientStop Color="#9B536177" Offset="0" />
+                                    <GradientStop Color="#A52E384B" Offset="0.38" />
+                                    <GradientStop Color="#B01B2232" Offset="1" />
+                                </LinearGradientBrush>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                    <Style x:Key="DrawerResizeHandle" TargetType="Border">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Opacity" Value="0.65" />
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Opacity" Value="1" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                    <Style x:Key="DrawerGrip" TargetType="Border">
+                        <Setter Property="CornerRadius" Value="2" />
+                        <Setter Property="Background" Value="#E0FFFFFF" />
+                        <Setter Property="IsHitTestVisible" Value="False" />
+                    </Style>
 
                     <DataTemplate DataType="{x:Type my:SBItem}">
                         <Grid ContextMenuOpening="Grid_ContextMenuOpening" IsEnabled="{Binding IsEnabled}">
@@ -160,7 +217,7 @@
 
                                         <TextBlock
                                             Height="50"
-                                            MaxWidth="150"
+                                            MaxWidth="{Binding LabelWidth}"
                                             Margin="{Binding TextMargin}"
                                             HorizontalAlignment="Center"
                                             FontFamily="res/Fonts/SF-Pro-Display-Regular.otf#SF Pro Display"
@@ -172,10 +229,19 @@
                                             TextAlignment="Center"
                                             TextOptions.TextFormattingMode="Ideal"
                                             TextTrimming="CharacterEllipsis"
-                                            TextWrapping="WrapWithOverflow"
                                             UseLayoutRounding="True"
                                             Visibility="{Binding TextVisible}">
 
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="TextWrapping" Value="WrapWithOverflow" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=Canvas}, Path=Tag}" Value="Drawer">
+                                                            <Setter Property="TextWrapping" Value="NoWrap" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
                                             <TextBlock.Effect>
                                                 <DropShadowEffect
                                                     BlurRadius="4"
@@ -294,6 +360,8 @@
             </ContextMenu>
         </Grid.ContextMenu>
 
+        <!-- Keep the backdrop separate from its VisualBrush consumers. -->
+        <Grid x:Name="DrawerBackdrop" ClipToBounds="True">
         <!--  Background  -->
         <Grid x:Name="BGGrid" Visibility="Visible">
             <Image x:Name="Wallpaperbottom"
@@ -1153,5 +1221,55 @@
                 </Grid>
             </Border>
         </Border>
+        </Grid>
+
+        <Border x:Name="LeftDrawerShell" Style="{StaticResource DrawerShell}"
+            HorizontalAlignment="Left" VerticalAlignment="Center">
+            <Grid>
+                <Border x:Name="LeftFrost" Style="{StaticResource DrawerFrost}" />
+                <Border Style="{StaticResource DrawerSurface}" />
+                <Canvas x:Name="LeftDrawerCanvas" Tag="Drawer" Background="Transparent" ClipToBounds="True"
+                    MouseDown="DrawerCanvas_MouseDown" MouseWheel="DrawerCanvas_MouseWheel" />
+                <Border Tag="Left" Style="{StaticResource DrawerResizeHandle}" Width="14" HorizontalAlignment="Right" Cursor="SizeWE"
+                    MouseLeftButtonDown="DrawerResize_MouseLeftButtonDown" MouseMove="DrawerResize_MouseMove"
+                    MouseLeftButtonUp="DrawerResize_MouseLeftButtonUp" LostMouseCapture="DrawerResize_LostMouseCapture">
+                    <Border Style="{StaticResource DrawerGrip}" Width="3" Height="52" Margin="4,0,0,0" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <Border x:Name="RightDrawerShell" Style="{StaticResource DrawerShell}"
+            HorizontalAlignment="Right" VerticalAlignment="Center">
+            <Grid>
+                <Border x:Name="RightFrost" Style="{StaticResource DrawerFrost}" />
+                <Border Style="{StaticResource DrawerSurface}" />
+                <Canvas x:Name="RightDrawerCanvas" Tag="Drawer" Background="Transparent" ClipToBounds="True"
+                    MouseDown="DrawerCanvas_MouseDown" MouseWheel="DrawerCanvas_MouseWheel" />
+                <Border Tag="Right" Style="{StaticResource DrawerResizeHandle}" Width="14" HorizontalAlignment="Left" Cursor="SizeWE"
+                    MouseLeftButtonDown="DrawerResize_MouseLeftButtonDown" MouseMove="DrawerResize_MouseMove"
+                    MouseLeftButtonUp="DrawerResize_MouseLeftButtonUp" LostMouseCapture="DrawerResize_LostMouseCapture">
+                    <Border Style="{StaticResource DrawerGrip}" Width="3" Height="52" Margin="0,0,4,0" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <Border x:Name="TopDrawerShell" Style="{StaticResource DrawerShell}"
+            HorizontalAlignment="Center" VerticalAlignment="Top">
+            <Grid>
+                <Border x:Name="TopFrost" Style="{StaticResource DrawerFrost}" />
+                <Border Style="{StaticResource DrawerSurface}" />
+                <Canvas x:Name="TopDrawerCanvas" Tag="Drawer" Background="Transparent" ClipToBounds="True"
+                    MouseDown="DrawerCanvas_MouseDown" MouseWheel="DrawerCanvas_MouseWheel" />
+                <Border Tag="Top" Style="{StaticResource DrawerResizeHandle}" Height="14" VerticalAlignment="Bottom" Cursor="SizeNS"
+                    MouseLeftButtonDown="DrawerResize_MouseLeftButtonDown" MouseMove="DrawerResize_MouseMove"
+                    MouseLeftButtonUp="DrawerResize_MouseLeftButtonUp" LostMouseCapture="DrawerResize_LostMouseCapture">
+                    <Border Style="{StaticResource DrawerGrip}" Width="52" Height="3" Margin="0,4,0,0" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <Canvas x:Name="DrawerDragOverlay" Panel.ZIndex="50" IsHitTestVisible="False">
+            <ContentControl x:Name="MainDragPreview" Focusable="False" Opacity="0.78" />
+        </Canvas>
     </Grid>
 </Window>

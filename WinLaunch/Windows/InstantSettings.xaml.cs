@@ -34,8 +34,20 @@ namespace WinLaunch
 
             InitializeComponent();
 
+            // Keep slider ranges consistent with the panel's 75% limit.
+            LeftDrawerWidthSlider.Maximum = RightDrawerWidthSlider.Maximum = Math.Max(140, mainWindow.ActualWidth * 0.75);
+            TopDrawerHeightSlider.Maximum = Math.Max(140, mainWindow.ActualHeight * 0.75);
             Loaded += InstantSettings_Loaded;
             Closing += InstantSettings_Closing;
+        }
+
+        internal void SelectDrawer(DrawerSide side)
+        {
+            Categories.SelectedItem = LayoutTab;
+            DrawerSides.SelectedIndex = side == DrawerSide.Left ? 0 : side == DrawerSide.Top ? 1 : 2;
+            // The shortcut is called before ShowDialog, when the scroll extent is still zero.
+            Loaded += (sender, args) => LayoutScroll.ScrollToVerticalOffset(
+                DrawerHeading.TranslatePoint(new Point(), LayoutScroll).Y + LayoutScroll.VerticalOffset);
         }
 
         void InstantSettings_Loaded(object sender, RoutedEventArgs e)

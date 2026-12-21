@@ -12,14 +12,16 @@
     </LinearGradientBrush>
 
     <SolidColorBrush x:Key="DisabledForegroundBrush" Color="#888" />
-    <SolidColorBrush x:Key="NormalForegroundBrush" Color="#FFF" />
+    <SolidColorBrush x:Key="NormalForegroundBrush" Color="#EAF1FF" />
 
 
     <Style x:Key="DarkContextMenu" TargetType="{x:Type ContextMenu}">
+        <Setter Property="Padding" Value="5" />
         <Setter Property="SnapsToDevicePixels" Value="True" />
         <Setter Property="OverridesDefaultStyle" Value="True" />
         <Setter Property="Grid.IsSharedSizeScope" Value="true" />
         <Setter Property="HasDropShadow" Value="True" />
+        <Setter Property="Placement" Value="MousePoint" />
         <!--  <Setter Property="ItemContainerStyle" Value="{StaticResource DarkContextMenuItem}" />  -->
         <Setter Property="Template">
             <Setter.Value>
@@ -121,8 +123,8 @@
                                                     <Setter TargetName="Border" Property="Background">
                                                         <Setter.Value>
                                                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                                                                <GradientStop Offset="0.042" Color="#FF628BF5" />
-                                                                <GradientStop Offset="0.967" Color="#FF2363F5" />
+                                                                <GradientStop Offset="0.042" Color="#FF2D80F4" />
+                                                                <GradientStop Offset="0.967" Color="#FF1460D4" />
                                                                 <GradientStop Offset="0" Color="#FF5069AA" />
                                                                 <GradientStop Offset="1" Color="#FF1D54CB" />
                                                             </LinearGradientBrush>
@@ -145,17 +147,17 @@
                     </ControlTemplate.Resources>
 
                     <Border
-                        BorderBrush="#4C000000"
+                        BorderBrush="#223A5172"
                         BorderThickness="1"
-                        CornerRadius="4">
+                        CornerRadius="12">
                         <Border
                             Name="Border"
-                            BorderBrush="#66FFFFFF"
-                            BorderThickness="2"
-                            CornerRadius="3">
+                            BorderBrush="#55FFFFFF"
+                            BorderThickness="1"
+                            CornerRadius="11">
 
                             <Border.Background>
-                                <SolidColorBrush Color="#FF414141" />
+                                <SolidColorBrush Color="#E61A2638" />
                             </Border.Background>
 
                             <Grid>
@@ -192,10 +194,10 @@
         <Setter Property="Effect">
             <Setter.Value>
                 <DropShadowEffect
-                    BlurRadius="10"
+                    BlurRadius="24"
                     Direction="270"
                     Opacity="0.4"
-                    ShadowDepth="5" />
+                    ShadowDepth="10" />
             </Setter.Value>
         </Setter>
     </Style>

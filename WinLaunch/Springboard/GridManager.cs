@@ -28,12 +28,20 @@ namespace WinLaunch
         {
         }
 
+        // Drawer cells fill the entire surface. Main-board spacing stays unchanged.
+        internal bool FillCells { get; set; }
+
         #region Get Positions
 
         public System.Windows.Point GetPositionFromGridIndex(int GridIndex, int Page)
         {
             int YGrid = (int)Math.Floor(((double)GridIndex) / ((double)XItems));
             int XGrid = GridIndex - (YGrid * XItems);
+
+            if (FillCells)
+                return new System.Windows.Point(
+                    DisplayRect.Left + (Page + (XGrid + 0.5) / XItems) * DisplayRect.Width,
+                    DisplayRect.Top + (YGrid + 0.5) * DisplayRect.Height / YItems);
 
             double X = DisplayRect.Left + (DisplayRect.Width / (XItems + 1)) * (XGrid + 1);
             double Y = DisplayRect.Top + (DisplayRect.Height / (YItems + 1)) * (YGrid + 1);
@@ -45,6 +53,13 @@ namespace WinLaunch
 
         public int GetGridIndexFromPoint(System.Windows.Point Pos)
         {
+            if (FillCells)
+            {
+                if (!DisplayRect.Contains(Pos) || DisplayRect.Width <= 0 || DisplayRect.Height <= 0) return -1;
+                int column = Math.Min(XItems - 1, (int)((Pos.X - DisplayRect.Left) * XItems / DisplayRect.Width));
+                int row = Math.Min(YItems - 1, (int)((Pos.Y - DisplayRect.Top) * YItems / DisplayRect.Height));
+                return row * XItems + column;
+            }
             double cellwidth = (DisplayRect.Width / ((double)XItems + 1.0));
             double XPos = Pos.X - (cellwidth / 2.0) - DisplayRect.Left;
             int Xcell = (int)Math.Floor((XPos / (cellwidth * (double)XItems)) * (double)XItems);

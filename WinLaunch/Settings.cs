@@ -43,6 +43,29 @@ namespace WinLaunch
         public bool ExtensionIconVisible { get; set; }
         public bool SearchBarVisible { get; set; }
         public bool PageIndicatorsVisible { get; set; }
+
+        #region Edge drawers
+        public bool DrawersEnabled { get; set; }
+        public double DrawerPeekSize { get; set; }
+        public double DrawerTriggerSize { get; set; }
+        public double DrawerCornerExclusion { get; set; }
+        public double DrawerOpenDelay { get; set; }
+        public double DrawerCloseDelay { get; set; }
+
+        public int LeftDrawerColumns { get; set; }
+        public int LeftDrawerRows { get; set; }
+        public int RightDrawerColumns { get; set; }
+        public int RightDrawerRows { get; set; }
+        public int TopDrawerColumns { get; set; }
+        public int TopDrawerRows { get; set; }
+
+        public double LeftDrawerWidth { get; set; }
+        public double RightDrawerWidth { get; set; }
+        public double TopDrawerHeight { get; set; }
+        public double LeftDrawerIconSize { get; set; }
+        public double RightDrawerIconSize { get; set; }
+        public double TopDrawerIconSize { get; set; }
+        #endregion Edge drawers
         
 
         /// <summary>
@@ -160,6 +183,26 @@ namespace WinLaunch
             ExtensionIconVisible = true;
             SearchBarVisible = true;
             PageIndicatorsVisible = true;
+
+            //edge drawers
+            DrawersEnabled = true;
+            DrawerPeekSize = 7.0;
+            DrawerTriggerSize = 14.0;
+            DrawerCornerExclusion = 90.0;
+            DrawerOpenDelay = 0.18;
+            DrawerCloseDelay = 0.45;
+            LeftDrawerColumns = 2;
+            LeftDrawerRows = 5;
+            RightDrawerColumns = 2;
+            RightDrawerRows = 5;
+            TopDrawerColumns = 8;
+            TopDrawerRows = 2;
+            LeftDrawerWidth = 300.0;
+            RightDrawerWidth = 300.0;
+            TopDrawerHeight = 240.0;
+            LeftDrawerIconSize = 1.1;
+            RightDrawerIconSize = 1.1;
+            TopDrawerIconSize = 1.1;
 
             //set default settings
             Columns = 8;

@@ -1,10 +1,8 @@
 ﻿using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using System.Threading;
-using System.Windows;
+using System.Windows.Threading;
 using System.Windows.Forms;
-using MessageBox = System.Windows.MessageBox;
 
 namespace WinLaunch
 {
@@ -47,45 +45,20 @@ namespace WinLaunch
 
         public event EventHandler<HotCornerArgs> Activated;
 
-        private volatile bool active = false;
+        private readonly DispatcherTimer timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(80) };
+        private Corners previousCorner;
+        private long cornerEnteredAt;
+        private bool activatedForEntry;
 
         public bool Active
         {
-            get { return active; }
+            get => timer.IsEnabled;
             set
             {
-                if (value == active)
-                    return;
-
-                active = value;
-                if (value)
-                    Begin();
-                else
-                    Stop();
+                if (value == Active) return;
+                previousCorner = Corners.None;
+                timer.IsEnabled = value;
             }
-        }
-
-        private void Begin()
-        {
-            Stop();
-            stopRequested = false;
-            CheckPositionThread = new Thread(new ThreadStart(CheckPositionLoop))
-            {
-                IsBackground = true
-            };
-            CheckPositionThread.Start();
-        }
-
-        private void Stop()
-        {
-            Thread thread = CheckPositionThread;
-            CheckPositionThread = null;
-            if (thread == null)
-                return;
-
-            stopRequested = true;
-            if (thread != Thread.CurrentThread)
-                thread.Join();
         }
 
         public int Size = 10;
@@ -96,11 +69,9 @@ namespace WinLaunch
 
         public HotCorner()
         {
-        }
-
-        ~HotCorner()
-        {
-            Stop();
+            // The window dispatcher also runs while hidden. No polling thread
+            // needs to wait for the UI, or be joined during shutdown.
+            timer.Tick += CheckPosition;
         }
 
         public void SetCorners(Corners corner)
@@ -165,49 +136,21 @@ namespace WinLaunch
             return Corners.None;
         }
 
-        private volatile bool stopRequested;
-        private Thread CheckPositionThread = null;
-
-        private void CheckPositionLoop()
+        private void CheckPosition(object sender, EventArgs e)
         {
-            Corners previousCorner = Corners.None;
-            long cornerEnteredAt = 0;
-            bool activatedForEntry = false;
-            var timer = Stopwatch.StartNew();
-            System.Drawing.Point mousePos = new System.Drawing.Point();
-
-            while (!stopRequested)
+            var position = new System.Drawing.Point();
+            var corner = GetCursorPos(ref position) ? CheckCorners(position.X, position.Y) : Corners.None;
+            long now = Stopwatch.GetTimestamp();
+            if (corner != previousCorner)
             {
-                if (!GetCursorPos(ref mousePos))
-                {
-                    previousCorner = Corners.None;
-                }
-                else
-                {
-                    Corners corner = CheckCorners(mousePos.X, mousePos.Y);
-                    if (corner != previousCorner)
-                    {
-                        previousCorner = corner;
-                        cornerEnteredAt = timer.ElapsedMilliseconds;
-                        activatedForEntry = false;
-
-                        if (corner != Corners.None && delay <= 0.0)
-                        {
-                            CallActivated(corner);
-                            activatedForEntry = true;
-                        }
-                    }
-                    else if (corner != Corners.None && !activatedForEntry && delay > 0.0 &&
-                        timer.ElapsedMilliseconds - cornerEnteredAt >= delay * 1000.0)
-                    {
-                        // Trigger once per entry; leaving and re-entering rearms the delay.
-                        CallActivated(corner);
-                        activatedForEntry = true;
-                    }
-                }
-
-                if (!stopRequested)
-                    Thread.Sleep(80);
+                previousCorner = corner;
+                cornerEnteredAt = now;
+                activatedForEntry = false;
+            }
+            if (corner != Corners.None && !activatedForEntry && now - cornerEnteredAt >= delay * Stopwatch.Frequency)
+            {
+                activatedForEntry = true;
+                CallActivated(corner);
             }
         }
 

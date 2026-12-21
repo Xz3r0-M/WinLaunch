@@ -217,45 +217,61 @@ namespace WinLaunch
 
             SBM.Init(this, this.MainCanvas);
             SBM.ParentWindow = this;
+            InitDrawerBoards();
         }
 
         private void BeginInitIC(Action continueWith)
         {
             try
             {
-                //do in parallel?
-                if (!File.Exists(AppPaths.ItemsPath) && backupManager.GetLatestBackup() != null || !SBM.IC.LoadFromXML(AppPaths.ItemsPath))
-                {
-                    //item loading failed
-                    //backup procedure
-                    List<BackupEntry> backups = backupManager.GetBackups();
+                bool loaded = false;
+                LaunchpadData launchpadData;
 
-                    //try loading all backups until one succeeds
-                    bool success = false;
-                    for (int i = 0; i < backups.Count; i++)
+                if (DrawerDataStore.TryLoad(AppPaths.ItemsPath, out launchpadData))
+                {
+                    SBM.IC.LoadFromSerializableList(launchpadData.MainItems);
+                    LeftDrawer.Items.LoadFromSerializableList(launchpadData.LeftDrawerItems);
+                    RightDrawer.Items.LoadFromSerializableList(launchpadData.RightDrawerItems);
+                    TopDrawer.Items.LoadFromSerializableList(launchpadData.TopDrawerItems);
+                    loaded = true;
+                }
+                else if (SBM.IC.LoadFromXML(AppPaths.ItemsPath))
+                {
+                    loaded = true;
+                }
+
+                if (!loaded && backupManager.GetLatestBackup() != null)
+                {
+                    foreach (BackupEntry backup in backupManager.GetBackups())
                     {
-                        if (SBM.IC.LoadFromXML(backups[i].path))
+                        if (DrawerDataStore.TryLoad(backup.path, out launchpadData))
                         {
-                            success = true;
+                            SBM.IC.LoadFromSerializableList(launchpadData.MainItems);
+                            LeftDrawer.Items.LoadFromSerializableList(launchpadData.LeftDrawerItems);
+                            RightDrawer.Items.LoadFromSerializableList(launchpadData.RightDrawerItems);
+                            TopDrawer.Items.LoadFromSerializableList(launchpadData.TopDrawerItems);
+                            loaded = true;
+                            break;
+                        }
+                        if (SBM.IC.LoadFromXML(backup.path))
+                        {
+                            loaded = true;
                             break;
                         }
                     }
+                }
 
-                    if (!success)
-                    {
-                        //failed to load items or backups
-                        CrashReporter.Report("Item loading failed, tried " + backups.Count + " backups");
-                        MessageBox.Show("Item loading failed", "WinLaunch Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                    }
-                    else
-                    {
-                        //immediately save new items
-                        PerformItemBackup();
-                    }
+                if (!loaded && File.Exists(AppPaths.ItemsPath))
+                {
+                    CrashReporter.Report("Item loading failed");
+                    MessageBox.Show("Item loading failed", "WinLaunch Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
 
                 SBM.UpdateIC();
-
+                LeftDrawer.AddVisualItems();
+                RightDrawer.AddVisualItems();
+                TopDrawer.AddVisualItems();
+                UpdateDrawerLayout();
                 FPSWatch.Start();
             }
             catch (Exception ex)
@@ -264,7 +280,12 @@ namespace WinLaunch
                 MessageBox.Show(ex.Message);
             }
 
-            SBM.IC.LoadIconsInBackground(Dispatcher, continueWith);
+            SBM.IC.LoadIconsInBackground(Dispatcher, () =>
+            {
+                LeftDrawer.Items.LoadIconsInBackground(Dispatcher, () => { });
+                RightDrawer.Items.LoadIconsInBackground(Dispatcher, () => { });
+                TopDrawer.Items.LoadIconsInBackground(Dispatcher, continueWith);
+            });
         }
 
         private void AddArgumentFiles()
@@ -286,10 +307,6 @@ namespace WinLaunch
             System.IO.Directory.SetCurrentDirectory(AppDomain.CurrentDomain.BaseDirectory);
         }
 
-        private void CleanMemory()
-        {
-            GC.Collect();
-        }
 
         #endregion Utils
 

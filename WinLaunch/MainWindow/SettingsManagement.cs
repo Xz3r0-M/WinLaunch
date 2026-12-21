@@ -56,7 +56,7 @@ namespace WinLaunch
             {
                 InitHotCornerActivator();
                 InitShortcutActivator();
-                InitHotKey();
+                UpdateHotKeySettings();
                 InitMiddleMouseButtonActivator();
                 InitWindowsKeyActivation();
                 InitDoubleKeytapActivation();
@@ -122,15 +122,10 @@ namespace WinLaunch
 
         private void UpdateMiddleMouseButtonActivator()
         {
-            if (Settings.CurrentSettings.MiddleMouseActivation != MiddleMouseButtonAction.Nothing)
-            {
-                middleMouseActivator.Active = true;
-            }
+            if (Settings.CurrentSettings.MiddleMouseActivation == MiddleMouseButtonAction.Nothing)
+                middleMouseActivator.Stop();
             else
-            {
-                //block activation events
-                middleMouseActivator.Active = false;
-            }
+                middleMouseActivator.Begin();
         }
 
         private void UpdateHotCornerSettings()
@@ -155,54 +150,35 @@ namespace WinLaunch
 
         private void UpdateHotKeySettings()
         {
-            if (!Settings.CurrentSettings.HotKeyEnabled)
-            {
-                if (hotkey != null)
-                {
-                    hotkey.UpdateHwndSource((HwndSource)HwndSource.FromVisual(this));
-                    hotkey.Dispose();
-                    hotkey = null;
-                }
-
+            var config = Settings.CurrentSettings;
+            var source = PresentationSource.FromVisual(this) as HwndSource;
+            var modifiers = (config.HotAlt ? HotKey.ModifierKeys.Alt : 0)
+                | (config.HotControl ? HotKey.ModifierKeys.Control : 0)
+                | (config.HotShift ? HotKey.ModifierKeys.Shift : 0)
+                | (config.HotWin ? HotKey.ModifierKeys.Win : 0);
+            if (config.HotKeyEnabled && hotkey != null && hotkey.Matches(source, config.HotKeyExtend, modifiers))
                 return;
-            }
-                
 
+            hotkey?.Dispose();
+            hotkey = null;
+            if (!config.HotKeyEnabled || source == null) return;
             try
             {
-                //clear old key
-                if (hotkey != null)
-                {
-                    hotkey.UpdateHwndSource((HwndSource)HwndSource.FromVisual(this));
-                    hotkey.Dispose();
-                }
-
-                //make new key
-                hotkey = new HotKey((HwndSource)HwndSource.FromVisual(this));
-
-                hotkey.Modifiers |= (Settings.CurrentSettings.HotAlt ? HotKey.ModifierKeys.Alt : 0);
-                hotkey.Modifiers |= (Settings.CurrentSettings.HotControl ? HotKey.ModifierKeys.Control : 0);
-                hotkey.Modifiers |= (Settings.CurrentSettings.HotShift ? HotKey.ModifierKeys.Shift : 0);
-                hotkey.Modifiers |= (Settings.CurrentSettings.HotWin ? HotKey.ModifierKeys.Win : 0);
-
-                hotkey.Key = Settings.CurrentSettings.HotKeyExtend;
-
-                hotkey.HotKeyPressed += new EventHandler<HotKeyEventArgs>(HotKeyDown);
-
-                hotkey.Enabled = true;
+                hotkey = new HotKey(source, config.HotKeyExtend, modifiers);
+                hotkey.HotKeyPressed += HotKeyDown;
             }
-            catch (Exception ex)
+            catch (System.ComponentModel.Win32Exception ex)
             {
-                MessageBox.Show("Could not enable hotkey" + ex.Message, "Winlaunch Error");
+                MessageBox.Show(this, ex.Message, TranslationSource.Instance["HotKeyActivation"],
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
         private void UpdateWindowsKeyActivation()
         {
-            if (Settings.CurrentSettings.WindowsKeyActivationEnabled)
+            if (Settings.CurrentSettings.WindowsKeyActivationEnabled && !Settings.CurrentSettings.DeskMode)
             {
-                if(!Settings.CurrentSettings.DeskMode)
-                    wka.StartListening();
+                wka.StartListening();
             }
             else
             {
@@ -243,18 +219,22 @@ namespace WinLaunch
             SBM.LockItems = true;
             SBM.HoldItem = null;
 
-            InstantSettings settings = new InstantSettings(this);
-            settings.Owner = this;
-            settings.ShowDialog();
-
-            //apply the settings
-            ApplySettings();
-
-            SBM.LockItems = false;
-
-            CleanMemory();
-
-            ActivatorsEnabled = true;
+            try
+            {
+                var side = openDrawer?.Side;
+                DrawerAddTarget = null;
+                CloseAllDrawersInstant();
+                var dialog = new InstantSettings(this) { Owner = this };
+                if (side.HasValue) dialog.SelectDrawer(side.Value);
+                dialog.ShowDialog();
+                ApplySettings();
+                ApplyDrawerSettings();
+            }
+            finally
+            {
+                SBM.LockItems = false;
+                ActivatorsEnabled = true;
+            }
         }
     }
 }

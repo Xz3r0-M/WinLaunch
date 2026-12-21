@@ -11,7 +11,7 @@ namespace WinLaunch
         public List<string> Files { get; set; }
     }
 
-    internal class DesktopFileWatcher
+    internal class DesktopFileWatcher : IDisposable
     {
         FileSystemWatcher deskWatchUser;
         FileSystemWatcher deskWatchPublic;
@@ -50,6 +50,14 @@ namespace WinLaunch
             }
         }
 
+        public void Dispose()
+        {
+            deskWatchUser.Dispose();
+            deskWatchPublic?.Dispose();
+            dpTime.Stop();
+            dpTime.Tick -= Dptime_Tick;
+        }
+
         private void Dptime_Tick(object sender, EventArgs e)
         {
             dpTime.Stop();
@@ -59,7 +67,7 @@ namespace WinLaunch
 
             //send event
             if (FilesAdded != null)
-                FilesAdded(this, new EventArgsFilesAdded() { Files = files });
+                FilesAdded?.Invoke(this, new EventArgsFilesAdded() { Files = files });
 
             files.Clear();
         }

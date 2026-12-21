@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
+using System.Windows.Threading;
 
 namespace WinLaunch
 {
@@ -118,107 +119,96 @@ namespace WinLaunch
         #endregion Interop
 
 
-        #region private members
-        private IntPtr _hookID = IntPtr.Zero;
-        private LowLevelMouseProc _proc;
-        #endregion private members
-
-
-        #region Public members
+        private readonly object gate = new object();
+        private Thread hookThread;
+        private Dispatcher hookDispatcher;
+        private IntPtr hookId;
+        private volatile bool active;
         public event EventHandler<MiddleMouseButtonActivatedEventArgs> Activated;
-        public bool Active = false;
 
         public void Begin()
         {
-            _proc = HookCallback;
-            SetHook(_proc);
+            lock (gate)
+            {
+                if (hookThread != null) return;
+                hookThread = new Thread(RunHook) { IsBackground = true, Name = "WinLaunch middle mouse" };
+                hookThread.Start();
+            }
         }
 
         public void Stop()
         {
-            if (_hookID != IntPtr.Zero)
+            lock (gate)
             {
-                bool success = UnhookWindowsHookEx(_hookID);
-
-                if (hookThread != null)
-                {
-                    hookThread.Abort();
-                }
+                active = false;
+                // Release the system hook before saving settings or shutting down
+                // WPF. The worker can then leave its message pump cooperatively.
+                if (hookId != IntPtr.Zero && !UnhookWindowsHookEx(hookId))
+                    Trace.TraceWarning("UnhookWindowsHookEx failed: {0}", Marshal.GetLastWin32Error());
+                hookId = IntPtr.Zero;
+                hookDispatcher?.BeginInvokeShutdown(DispatcherPriority.Send);
+                hookDispatcher = null;
+                hookThread = null;
             }
         }
 
-        public void RefreshHook()
+        private void RunHook()
         {
-            Stop();
-            Begin();
-        }
-        #endregion Public members
-
-
-        #region private methods
-        Thread hookThread;
-
-        private void SetHook(LowLevelMouseProc proc)
-        {
-            hookThread = new Thread(new ThreadStart(() =>
+            LowLevelMouseProc callback = HookCallback;
+            try
             {
-                try
+                lock (gate)
                 {
-                    using (Process curProcess = Process.GetCurrentProcess())
-                    using (ProcessModule curModule = curProcess.MainModule)
+                    if (Thread.CurrentThread != hookThread) return;
+                    hookDispatcher = Dispatcher.CurrentDispatcher;
+                    hookId = SetWindowsHookEx(WH_MOUSE_LL, callback, GetModuleHandle(null), 0);
+                    if (hookId == IntPtr.Zero)
                     {
-                        _hookID = SetWindowsHookEx(WH_MOUSE_LL, proc, GetModuleHandle(curModule.ModuleName), 0);
-
-                        if (_hookID == IntPtr.Zero)
-                        {
-                            MessageBox.Show("Error setting mouse hook: " + System.Runtime.InteropServices.Marshal.GetLastWin32Error(), "Winlaunch Error");
-                        }
-                        else
-                        {
-                            //start message pump
-                            Application.Run();
-                        }
+                        Trace.TraceWarning("Mouse hook unavailable: {0}", Marshal.GetLastWin32Error());
+                        return;
+                    }
+                    active = true;
+                }
+                Dispatcher.Run();
+            }
+            finally
+            {
+                lock (gate)
+                {
+                    if (Thread.CurrentThread == hookThread)
+                    {
+                        active = false;
+                        if (hookId != IntPtr.Zero) UnhookWindowsHookEx(hookId);
+                        hookId = IntPtr.Zero;
+                        hookDispatcher = null;
+                        hookThread = null;
                     }
                 }
-                catch (Exception ex)
-                {
-                    CrashReporter.Report(ex);
-                }
-            }));
-
-            hookThread.Start();
+                GC.KeepAlive(callback);
+            }
         }
+
+        #region private methods
 
         private delegate IntPtr LowLevelMouseProc(int nCode, IntPtr wParam, IntPtr lParam);
 
         private IntPtr HookCallback(int nCode, IntPtr wParam, IntPtr lParam)
         {
-            if (nCode >= 0 && Active)
+            if (nCode >= 0 && active && wParam == (IntPtr)(int)MouseMessages.WM_MBUTTONDOWN)
             {
-                MSLLHOOKSTRUCT hookStruct = (MSLLHOOKSTRUCT)Marshal.PtrToStructure(lParam, typeof(MSLLHOOKSTRUCT));
-
-                if ((uint)wParam == (uint)MouseMessages.WM_MBUTTONDOWN)
+                try
                 {
-                    if (Activated != null)
-                    {
-                        try
-                        {
-                            MiddleMouseButtonActivatedEventArgs args = new MiddleMouseButtonActivatedEventArgs();
-                            Activated(this, args);
-
-                            if (args.handled)
-                                return (IntPtr)1;
-
-                        }
-                        catch (Exception ex)
-                        {
-                            CrashReporter.Report(ex);
-                        }
-                    }
+                    var args = new MiddleMouseButtonActivatedEventArgs();
+                    Activated?.Invoke(this, args);
+                    if (args.handled) return (IntPtr)1;
+                }
+                catch (Exception ex)
+                {
+                    // Never run synchronous network reporting inside a system input callback.
+                    Trace.TraceError("Middle mouse handler: {0}", ex.Message);
                 }
             }
-
-            return CallNextHookEx(_hookID, nCode, wParam, lParam);
+            return CallNextHookEx(IntPtr.Zero, nCode, wParam, lParam);
         }
         #endregion private methods
     }

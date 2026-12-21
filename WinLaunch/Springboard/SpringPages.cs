@@ -85,7 +85,7 @@ namespace WinLaunch
             //update animation target
             TotalXOffsetAnimation.ValueTo = CurrentPage + XOffset;
 
-            PagesFlipped(this, EventArgs.Empty);
+            PagesFlipped?.Invoke(this, EventArgs.Empty);
         }
 
         public void FlipPageLeft()
@@ -102,7 +102,15 @@ namespace WinLaunch
             //update animation target
             TotalXOffsetAnimation.ValueTo = CurrentPage + XOffset;
 
-            PagesFlipped(this, EventArgs.Empty);
+            PagesFlipped?.Invoke(this, EventArgs.Empty);
+        }
+
+        internal void ResetPage(int page, int totalPages)
+        {
+            TotalPages = Math.Max(1, totalPages);
+            CurrentPage = Math.Max(0, Math.Min(page, TotalPages - 1));
+            XOffset = 0;
+            TotalXOffsetAnimation.Value = CurrentPage;
         }
 
         public bool SetPage(int Page)
@@ -118,7 +126,7 @@ namespace WinLaunch
             //update animation target
             TotalXOffsetAnimation.ValueTo = CurrentPage + XOffset;
 
-            PagesFlipped(this, EventArgs.Empty);
+            PagesFlipped?.Invoke(this, EventArgs.Empty);
 
             return true;
         }

@@ -17,7 +17,7 @@ namespace WinLaunch
 
         public void StartListening()
         {
-            isHooked = SetupHook();
+            if (!isHooked) isHooked = SetupHook();
         }
 
         public void StopListening()

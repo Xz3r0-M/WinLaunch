@@ -464,4 +464,55 @@
 		<value>Warning</value>
 	</data>
 
+  <data name="MainAndDrawers" xml:space="preserve">
+    <value>Main &amp; Drawers</value>
+  </data>
+  <data name="MainBoardLayout" xml:space="preserve">
+    <value>Main screen layout</value>
+  </data>
+  <data name="LayoutSaveHint" xml:space="preserve">
+    <value>Changes on this page are saved when you close Settings. Resizing a drawer directly saves its size on release.</value>
+  </data>
+  <data name="EdgeDrawers" xml:space="preserve">
+    <value>Edge Drawers</value>
+  </data>
+  <data name="EnableDrawers" xml:space="preserve">
+    <value>Enable edge drawers</value>
+  </data>
+  <data name="DrawerHint" xml:space="preserve">
+    <value>Hover at the middle of an edge to open a drawer. Drag its inner edge to resize.</value>
+  </data>
+  <data name="DrawerLeft" xml:space="preserve">
+    <value>Left</value>
+  </data>
+  <data name="DrawerTop" xml:space="preserve">
+    <value>Top</value>
+  </data>
+  <data name="DrawerRight" xml:space="preserve">
+    <value>Right</value>
+  </data>
+  <data name="DrawerWidth" xml:space="preserve">
+    <value>Width</value>
+  </data>
+  <data name="DrawerHeight" xml:space="preserve">
+    <value>Height</value>
+  </data>
+  <data name="DrawerLayout" xml:space="preserve">
+    <value>Drawer layout</value>
+  </data>
+  <data name="DrawerTiming" xml:space="preserve">
+    <value>Edge behavior</value>
+  </data>
+  <data name="DrawerOpenTime" xml:space="preserve">
+    <value>Open delay</value>
+  </data>
+  <data name="DrawerCloseTime" xml:space="preserve">
+    <value>Close delay</value>
+  </data>
+  <data name="DrawerPeek" xml:space="preserve">
+    <value>Visible edge</value>
+  </data>
+  <data name="DrawerFit" xml:space="preserve">
+    <value>Drawer icons shrink to fit smaller cells.</value>
+  </data>
 </root>

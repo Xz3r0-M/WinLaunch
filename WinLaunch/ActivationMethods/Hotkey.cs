@@ -1,11 +1,13 @@
-﻿using System.Runtime.InteropServices;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Windows.Interop;
 
 namespace System.Windows.Input
 {
-    internal class HotKeyEventArgs : EventArgs
+    internal sealed class HotKeyEventArgs : EventArgs
     {
-        public HotKey Hotkey { get; private set; }
+        public HotKey Hotkey { get; }
 
         public HotKeyEventArgs(HotKey hotkey)
         {
@@ -13,140 +15,70 @@ namespace System.Windows.Input
         }
     }
 
-    internal class HotKey
+    // One registration per WinLaunch window. Both the HWND and the registration
+    // belong to the UI thread; a finalizer must never call UnregisterHotKey.
+    internal sealed class HotKey : IDisposable
     {
-        private const int WM_HOTKEY = 786;
-
-        [DllImport("user32", CharSet = CharSet.Ansi,
-                   SetLastError = true, ExactSpelling = true)]
-        private static extern int RegisterHotKey(IntPtr hwnd,
-                int id, int modifiers, int key);
-
-        [DllImport("user32", CharSet = CharSet.Ansi,
-                   SetLastError = true, ExactSpelling = true)]
-        private static extern int UnregisterHotKey(IntPtr hwnd, int id);
-
-        public enum ModifierKeys : int
-        {
-            Alt = 1,
-            Control = 2,
-            Shift = 4,
-            Win = 8
-        }
-
-        public Key Key { get; set; }
-
-        public ModifierKeys Modifiers { get; set; }
-
-        public event EventHandler<HotKeyEventArgs> HotKeyPressed;
-
-        private int id;
-
-        private HwndSourceHook hook;
-        private HwndSource hwndSource;
-
-        private static readonly Random rand = new Random((int)DateTime.Now.Ticks);
-
-        public HotKey(HwndSource hwndSource)
-        {
-            if (hwndSource == null)
-                throw new ArgumentNullException("hwndSource");
-
-            this.hook = new HwndSourceHook(WndProc);
-            this.hwndSource = hwndSource;
-            hwndSource.AddHook(hook);
-
-            id = rand.Next();
-        }
-
-        public void UpdateHwndSource(HwndSource hwndSource)
-        {
-            this.hwndSource = hwndSource;
-        }
-
-        private bool enabled;
-
-        public bool Enabled
-        {
-            get
-            {
-                return enabled;
-            }
-            set
-            {
-                if (value != enabled)
-                {
-                    int Handle = (int)hwndSource.Handle;
-                    if (Handle != 0)
-                    {
-                        int result = 0;
-                        if (value)
-                        {
-                            result = RegisterHotKey(hwndSource.Handle, id, (int)Modifiers, KeyInterop.VirtualKeyFromKey(Key));
-                        }
-                        else
-                        {
-                            result = UnregisterHotKey(hwndSource.Handle, id);
-                        }
-
-                        //if function fails result is 0
-                        if (result == 0)
-                        {
-                            int error = System.Runtime.InteropServices.Marshal.GetLastWin32Error();
-                            if (error != 0)
-                                throw new System.ComponentModel.Win32Exception(error);
-                        }
-                    }
-                    else
-                    {
-                        if (value)
-                            throw new ArgumentNullException("Handle");
-                    }
-
-                    enabled = value;
-                }
-            }
-        }
-
-        private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam,
-                IntPtr lParam, ref bool handled)
-        {
-            if (msg == WM_HOTKEY)
-            {
-                if ((int)wParam == id)
-                    if (HotKeyPressed != null)
-                        HotKeyPressed(this, new HotKeyEventArgs(this));
-            }
-
-            return new IntPtr(0);
-        }
-
+        public enum ModifierKeys { Alt = 1, Control = 2, Shift = 4, Win = 8 }
+        private const int WM_HOTKEY = 0x0312;
+        private const int Id = 0x574C; // application IDs must be in 0x0000..0xBFFF
+        private readonly HwndSource source;
+        private readonly IntPtr handle;
         private bool disposed;
 
-        protected virtual void Dispose(bool disposing)
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern bool RegisterHotKey(IntPtr hwnd, int id, int modifiers, int key);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern bool UnregisterHotKey(IntPtr hwnd, int id);
+
+        public Key Key { get; }
+        public ModifierKeys Modifiers { get; }
+        public event EventHandler<HotKeyEventArgs> HotKeyPressed;
+
+        public HotKey(HwndSource source, Key key, ModifierKeys modifiers)
         {
-            if (disposed)
-                return;
-
-            if (disposing)
+            this.source = source ?? throw new ArgumentNullException(nameof(source));
+            source.Dispatcher.VerifyAccess();
+            handle = source.Handle;
+            if (handle == IntPtr.Zero) throw new InvalidOperationException("Window has no handle.");
+            Key = key;
+            Modifiers = modifiers;
+            if (!RegisterHotKey(handle, Id, (int)modifiers, KeyInterop.VirtualKeyFromKey(key)))
+                throw new Win32Exception(Marshal.GetLastWin32Error());
+            try
             {
-                hwndSource.RemoveHook(hook);
+                source.AddHook(WndProc);
             }
+            catch
+            {
+                UnregisterHotKey(handle, Id);
+                throw;
+            }
+        }
 
-            Enabled = false;
+        public bool Matches(HwndSource window, Key key, ModifierKeys modifiers)
+        {
+            return !disposed && source == window && handle == window.Handle && Key == key && Modifiers == modifiers;
+        }
 
-            disposed = true;
+        private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (!disposed && msg == WM_HOTKEY && wParam == (IntPtr)Id)
+                HotKeyPressed?.Invoke(this, new HotKeyEventArgs(this));
+            return IntPtr.Zero;
         }
 
         public void Dispose()
         {
-            this.Dispose(true);
-            GC.SuppressFinalize(this);
-        }
-
-        ~HotKey()
-        {
-            Dispose();
+            if (disposed) return;
+            source.Dispatcher.VerifyAccess();
+            disposed = true;
+            HotKeyPressed = null;
+            if (source.IsDisposed) return;
+            source.RemoveHook(WndProc);
+            if (!UnregisterHotKey(handle, Id))
+                Trace.TraceWarning("UnregisterHotKey failed: {0}", Marshal.GetLastWin32Error());
         }
     }
 }

@@ -32,6 +32,12 @@ namespace WinLaunch
         private void miRemove_Click(object sender, RoutedEventArgs e)
         {
             SBItem Item = ((e.Source as MenuItem).DataContext as SBItem);
+            DrawerBoard drawer = FindDrawerContainingItem(Item);
+            if (drawer != null)
+            {
+                RemoveItemFromDrawer(Item);
+                return;
+            }
 
             SBM.RemoveItem(Item, false);
         }
@@ -39,10 +45,14 @@ namespace WinLaunch
         private void miOpen_Click(object sender, RoutedEventArgs e)
         {
             SBItem Item = ((e.Source as MenuItem).DataContext as SBItem);
+            DrawerBoard drawer = FindDrawerContainingItem(Item);
 
             if (Item.IsFolder)
             {
-                SBM.OpenFolder(Item);
+                if (drawer != null)
+                    OpenDrawerFolder(drawer, Item);
+                else
+                    SBM.OpenFolder(Item);
             }
             else
             {
@@ -53,10 +63,14 @@ namespace WinLaunch
         private void miOpenAsAdmin_Click(object sender, RoutedEventArgs e)
         {
             SBItem Item = ((e.Source as MenuItem).DataContext as SBItem);
+            DrawerBoard drawer = FindDrawerContainingItem(Item);
 
             if (Item.IsFolder)
             {
-                SBM.OpenFolder(Item);
+                if (drawer != null)
+                    OpenDrawerFolder(drawer, Item);
+                else
+                    SBM.OpenFolder(Item);
             }
             else
             {
@@ -155,18 +169,59 @@ namespace WinLaunch
             OpenSettingsDialog();
         }
 
-        private void miQuitClicked(object sender, RoutedEventArgs e)
+        private bool quitting;
+
+        private async void miQuitClicked(object sender, RoutedEventArgs e)
         {
-            if (MessageBox.Show(TranslationSource.Instance["CloseWarning"], TranslationSource.Instance["Quit"], MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+            if (quitting || MessageBox.Show(this, TranslationSource.Instance["CloseWarning"], TranslationSource.Instance["Quit"],
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+
+            await QuitAsync();
+        }
+
+        private async Task QuitAsync()
+        {
+            if (quitting) return;
+            quitting = true;
+            ActivatorsEnabled = false;
+            middleMouseActivator?.Stop();
+            if (hotCorner != null) hotCorner.Active = false;
+            SaveItemsTimer?.Stop();
+            StopDesktopWatcher();
+            IsEnabled = false;
+            try
             {
-                PerformItemBackup();
-
-                hotCorner.Active = false;
-                wka.StopListening();
-
-                MainWindow.WindowRef.Close();
-                Environment.Exit(0);
+                // Snapshot on the UI thread, then let the dispatcher pump messages
+                // until pending changes are safely written. Never wait for the debounce.
+                if (itemsDirty && !LoadingAssets)
+                {
+                    var data = CaptureItems();
+                    await Task.Run(() => WriteItems(data));
+                    itemsDirty = false;
+                }
             }
+            catch (Exception error)
+            {
+                quitting = false;
+                IsEnabled = true;
+                UpdateDesktopWatcher();
+                UpdateHotCornerSettings();
+                UpdateMiddleMouseButtonActivator();
+                ActivatorsEnabled = true;
+                MessageBox.Show(this, error.Message, TranslationSource.Instance["Error"], MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            hotkey?.Dispose();
+            hotkey = null;
+            dka.StopListening();
+            wka.StopListening();
+            UpdateCheck.AbortCheckThread();
+            IsDesktopChild = false;
+            UpdateDeskModeRectTimer?.Stop();
+            CompositionTargetEx.FrameUpdating -= RenderFrame;
+            SystemEvents.DisplaySettingsChanged -= SystemEvents_DisplaySettingsChanged;
+            Application.Current.Shutdown();
         }
 
         private void miTutorialClicked(object sender, RoutedEventArgs e)
@@ -181,6 +236,8 @@ namespace WinLaunch
         //patch events through
         private void MainCanvas_MouseDown(object sender, MouseButtonEventArgs e)
         {
+            SetDrawerAddTarget(null);
+
             if (FolderRenamingActive)
             {
                 DeactivateFolderRenaming();
@@ -222,6 +279,16 @@ namespace WinLaunch
         {
             e.Handled = true;
 
+            // The drawer overlays the main canvas. Do not cancel a main-board
+            // drag merely because the pointer entered an expanded drawer.
+            if (SBM != null && SBM.Moving)
+            {
+                Point point = e.GetPosition(this);
+                DrawerBoard edgeDrawer;
+                if (GetDrawerAtPoint(point) != null || IsDrawerTriggerPoint(point, out edgeDrawer))
+                    return;
+            }
+
             SBM.MouseLeave(sender, e);
         }
 
@@ -236,6 +303,9 @@ namespace WinLaunch
                 {
                     SBM.PositionFolderAndItems(false);
                 }
+
+                if (LeftDrawer != null)
+                    UpdateDrawerLayout();
             }
 
             this.FolderTitleGrid.Margin = new Thickness((180.5 / 1920.0) * MainCanvas.Width, (24.0 / 1080) * MainCanvas.Height, 0, 0);
@@ -285,8 +355,6 @@ namespace WinLaunch
 
                         if (System.IO.File.Exists(path) || System.IO.Directory.Exists(path) || Uri.IsWellFormedUriString(path, UriKind.Absolute))
                         {
-                            CleanMemory();
-
                             if (!Settings.CurrentSettings.DeskMode)
                             {
                                 StartLaunchAnimations(Item);
@@ -392,6 +460,11 @@ namespace WinLaunch
 
                     ActivatorsEnabled = true;
                     LoadingAssets = false;
+
+                    // The window is now visible and has its real fullscreen
+                    // size. Ensure the drawer shells are laid out and their
+                    // closed peek strips are visible before accepting input.
+                    UpdateDrawerLayout();
                 });
             });
 
@@ -403,7 +476,6 @@ namespace WinLaunch
             RegisterInputEvents();
 
             this.GotKeyboardFocus += MainWindow_GotKeyboardFocus;
-            this.LostKeyboardFocus += new KeyboardFocusChangedEventHandler(MainWindow_LostKeyboardFocus);
 
             //canvas events
             this.MainCanvas.MouseDown += new MouseButtonEventHandler(MainCanvas_MouseDown);
@@ -420,6 +492,14 @@ namespace WinLaunch
 
             this.FolderTitle.MouseDown += new MouseButtonEventHandler(FolderTitle_MouseDown);
             this.FolderTitleNew.MouseDown += new MouseButtonEventHandler(FolderTitle_MouseDown);
+
+            // The window starts at 0x0 and is resized later by MakeFullscreen.
+            // Run one more layout pass after WPF has measured the real surface.
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (LeftDrawer != null)
+                    UpdateDrawerLayout();
+            }));
 
             //framework events
             CompositionTargetEx.FrameUpdating += RenderFrame;
@@ -491,46 +571,52 @@ namespace WinLaunch
             TriggerSaveItemsDelayed();
         }
 
-        DispatcherTimer SaveItemsTimer;
+        private bool itemsDirty;
+        private DispatcherTimer SaveItemsTimer;
+
         void TriggerSaveItemsDelayed()
         {
-            //start timer to avoid saving items too often
-            if (SaveItemsTimer != null)
+            itemsDirty = true;
+            if (SaveItemsTimer == null)
             {
-                SaveItemsTimer.Stop();
-                SaveItemsTimer.Tick -= SaveItemsTimer_Tick;
-                SaveItemsTimer = null;
+                SaveItemsTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+                SaveItemsTimer.Tick += (sender, args) => PerformItemBackup();
             }
-
-            SaveItemsTimer = new DispatcherTimer();
-            SaveItemsTimer.Tick += SaveItemsTimer_Tick;
-            SaveItemsTimer.Interval = TimeSpan.FromSeconds(3);
-            SaveItemsTimer.Start();
-        }
-
-        private void SaveItemsTimer_Tick(object sender, EventArgs e)
-        {
             SaveItemsTimer.Stop();
-
-            PerformItemBackup();
+            if (!quitting) SaveItemsTimer.Start();
         }
 
-        //gets called whenever a backup should be performed
-        public void PerformItemBackup()
+        private LaunchpadData CaptureItems()
         {
             SBM.EndSearch();
+            return new LaunchpadData
+            {
+                MainItems = SBM.IC.ToSerializableList(),
+                LeftDrawerItems = LeftDrawer.Items.ToSerializableList(),
+                RightDrawerItems = RightDrawer.Items.ToSerializableList(),
+                TopDrawerItems = TopDrawer.Items.ToSerializableList()
+            };
+        }
 
-            if (LoadingAssets)
-                return;
+        private void WriteItems(LaunchpadData data)
+        {
+            DrawerDataStore.Save(AppPaths.ItemsPath, data);
+            backupManager.AddBackup(AppPaths.ItemsPath);
+        }
 
+        public void PerformItemBackup()
+        {
+            if (LoadingAssets || quitting) return;
+            SaveItemsTimer?.Stop();
             try
             {
-                SBM.IC.SaveToXML(AppPaths.ItemsPath);
-                backupManager.AddBackup(AppPaths.ItemsPath);
+                WriteItems(CaptureItems());
+                itemsDirty = false;
             }
             catch (Exception e)
             {
-                MessageBox.Show("Could not save items" + e.Message);
+                itemsDirty = true;
+                MessageBox.Show("Could not save items: " + e.Message);
             }
         }
 
@@ -570,24 +656,16 @@ namespace WinLaunch
             }
         }
 
-        private void MainWindow_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
-        {
-            //StartFlyOutAnimation();
-            CleanMemory();
-            //PerformItemBackup();
-        }
-
         private void MainWindow_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            //avoid alt + f4
-            e.Cancel = true;
-            //ToggleLaunchpad();
+            // Preserve Alt+F4 protection without cancelling an explicit Quit.
+            e.Cancel = !quitting;
         }
 
         #endregion WindowEvents
 
         #region Activators
-        private bool ActivatorsEnabled = false;
+        private volatile bool ActivatorsEnabled;
 
         #region HotCornerActivator
         private HotCorner hotCorner = null;
@@ -616,15 +694,7 @@ namespace WinLaunch
 
         private void hotCorner_Activated(object sender, HotCornerArgs e)
         {
-            Dispatcher.Invoke(new Action(() =>
-            {
-                if (!ActivatorsEnabled)
-                    return;
-
-                DebugLog.WriteToLogFile("HotCorner activated");
-
-                ToggleLaunchpad();
-            }));
+            if (ActivatorsEnabled) ToggleLaunchpad();
         }
         #endregion HotCornerActivator
 
@@ -688,10 +758,6 @@ namespace WinLaunch
             middleMouseActivator = new MiddleMouseActivation();
             middleMouseActivator.Activated += middleMouseActivator_Activated;
 
-            //skip in debug due to cursor jitter
-#if !DEBUG
-            middleMouseActivator.Begin();
-#endif
         }
 
         void middleMouseActivator_Activated(object sender, MiddleMouseButtonActivatedEventArgs e)
@@ -717,6 +783,7 @@ namespace WinLaunch
 
             Dispatcher.BeginInvoke(new Action(() =>
             {
+                if (!ActivatorsEnabled) return;
                 DebugLog.WriteToLogFile("MiddleMouse activated");
 
                 ToggleLaunchpad();
@@ -727,6 +794,7 @@ namespace WinLaunch
         {
             Dispatcher.BeginInvoke(new Action(() =>
             {
+                if (!ActivatorsEnabled) return;
                 DebugLog.WriteToLogFile("MiddleMouseDoubleClick activated");
 
                 ToggleLaunchpad();
@@ -759,30 +827,7 @@ namespace WinLaunch
         #region Hotkey
         private HotKey hotkey = null;
 
-        private void InitHotKey()
-        {
-            //init configurable hotkey
-            hotkey = new HotKey((HwndSource)HwndSource.FromVisual(this));
 
-            hotkey.Modifiers |= (Settings.CurrentSettings.HotAlt ? HotKey.ModifierKeys.Alt : 0);
-            hotkey.Modifiers |= (Settings.CurrentSettings.HotControl ? HotKey.ModifierKeys.Control : 0);
-            hotkey.Modifiers |= (Settings.CurrentSettings.HotShift ? HotKey.ModifierKeys.Shift : 0);
-            hotkey.Modifiers |= (Settings.CurrentSettings.HotWin ? HotKey.ModifierKeys.Win : 0);
-
-            hotkey.Key = Settings.CurrentSettings.HotKeyExtend;
-
-            hotkey.HotKeyPressed += new EventHandler<HotKeyEventArgs>(HotKeyDown);
-
-            try
-            {
-                if (Settings.CurrentSettings.HotKeyEnabled)
-                    hotkey.Enabled = true;
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("could not enable hotkey" + ex.Message, "Winlaunch Error");
-            }
-        }
 
         private void HotKeyDown(object sender, HotKeyEventArgs e)
         {

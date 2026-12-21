@@ -80,10 +80,10 @@
 		<value>要启用 Aero WinLaunch 将必须重新启动，这可能需要几秒钟时间。</value>
 	</data>
 	<data name="AllowFreePlacement" xml:space="preserve">
-		<value>允许放置免费物品</value>
+		<value>自由摆放图标</value>
 	</data>
 	<data name="AllowFreePlacementInfo" xml:space="preserve">
-		<value>允许将项目放置在网格上的任何位置</value>
+		<value>可将图标拖到主屏或抽屉的任意网格，保留空位。</value>
 	</data>
 	<data name="Arguments" xml:space="preserve">
 		<value>参数：</value>
@@ -468,4 +468,55 @@
 
 
 
+  <data name="MainAndDrawers" xml:space="preserve">
+    <value>主屏与抽屉</value>
+  </data>
+  <data name="MainBoardLayout" xml:space="preserve">
+    <value>主屏布局</value>
+  </data>
+  <data name="LayoutSaveHint" xml:space="preserve">
+    <value>关闭设置窗口时自动保存此页的调整。直接拖动抽屉边缘时，松开鼠标即保存尺寸。</value>
+  </data>
+  <data name="EdgeDrawers" xml:space="preserve">
+    <value>边缘抽屉</value>
+  </data>
+  <data name="EnableDrawers" xml:space="preserve">
+    <value>启用边缘抽屉</value>
+  </data>
+  <data name="DrawerHint" xml:space="preserve">
+    <value>鼠标移到屏幕边缘中段即可展开，拖动抽屉内侧边缘可调整大小。</value>
+  </data>
+  <data name="DrawerLeft" xml:space="preserve">
+    <value>左侧</value>
+  </data>
+  <data name="DrawerTop" xml:space="preserve">
+    <value>顶部</value>
+  </data>
+  <data name="DrawerRight" xml:space="preserve">
+    <value>右侧</value>
+  </data>
+  <data name="DrawerWidth" xml:space="preserve">
+    <value>宽度</value>
+  </data>
+  <data name="DrawerHeight" xml:space="preserve">
+    <value>高度</value>
+  </data>
+  <data name="DrawerLayout" xml:space="preserve">
+    <value>抽屉布局</value>
+  </data>
+  <data name="DrawerTiming" xml:space="preserve">
+    <value>边缘触发</value>
+  </data>
+  <data name="DrawerOpenTime" xml:space="preserve">
+    <value>展开延迟</value>
+  </data>
+  <data name="DrawerCloseTime" xml:space="preserve">
+    <value>收回延迟</value>
+  </data>
+  <data name="DrawerPeek" xml:space="preserve">
+    <value>提示边宽度</value>
+  </data>
+  <data name="DrawerFit" xml:space="preserve">
+    <value>格子太小时，抽屉图标会自动缩小以适应空间。</value>
+  </data>
 </root>

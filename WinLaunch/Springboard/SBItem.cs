@@ -22,6 +22,19 @@ namespace WinLaunch
 
         public static double TextSize = 1.0;
 
+        // NaN means use the global icon size. Drawer boards may override this
+        // value without changing the main screen setting.
+        public double IconSizeOverride = double.NaN;
+        public static readonly DependencyProperty LabelWidthProperty = DependencyProperty.Register(
+            nameof(LabelWidth), typeof(double), typeof(SBItem), new PropertyMetadata(150.0));
+        public double LabelWidth
+        {
+            get => (double)GetValue(LabelWidthProperty);
+            set => SetValue(LabelWidthProperty, value);
+        }
+
+        private double EffectiveIconSize => double.IsNaN(IconSizeOverride) ? Settings.CurrentSettings.IconSize : IconSizeOverride;
+
         #endregion styles
 
         //Item Properties
@@ -439,7 +452,7 @@ namespace WinLaunch
             }
         }
 
-        public void UpdateIcon()
+        public void UpdateIcon(bool updateLayout = true)
         {
             try
             {
@@ -470,15 +483,17 @@ namespace WinLaunch
 
                 //Update positions
                 //only even numbers are displayed sharp ?!
-                this.IconWidth = MathHelper.ToEven(70.0 * Settings.CurrentSettings.IconSize);
+                double effectiveIconSize = EffectiveIconSize;
+                if (double.IsNaN(IconSizeOverride)) LabelWidth = 150;
+                this.IconWidth = MathHelper.ToEven(70.0 * effectiveIconSize);
                 this.IconHeight = MathHelper.ToEven(this.IconWidth + 10.0);
-                this.MiniatureWidth = MathHelper.ToEven(58.0 * Settings.CurrentSettings.IconSize);
+                this.MiniatureWidth = MathHelper.ToEven(58.0 * effectiveIconSize);
                 this.TextMargin = new Thickness(0, 10.0 + IconHeight, 0, 0);
 
-                double progress = (Settings.CurrentSettings.IconSize - 1.0) * (1.0 / 0.4);
+                double progress = (effectiveIconSize - 1.0) * (1.0 / 0.4);
                 this.CloseBoxMargin = new Thickness(15 - 7 * progress, 5, 0, 0);
 
-                if (this.ContentRef != null)
+                if (updateLayout && this.ContentRef != null)
                     this.ContentRef.UpdateLayout();
             }
             catch (Exception ex)
@@ -524,11 +539,11 @@ namespace WinLaunch
 
             //adjust margin
             //1.0 -45
-            double progress = (Settings.CurrentSettings.IconSize - 1.0) * (1.0 / 0.4);
+            double progress = (EffectiveIconSize - 1.0) * (1.0 / 0.4);
             DropMargin = new Thickness(0, -50 + (4 * progress), 0, 0);
 
-            DropScaleAnim.Value = 0.5 * Settings.CurrentSettings.IconSize;
-            DropScaleAnim.ValueTo = 0.65 * Settings.CurrentSettings.IconSize;
+            DropScaleAnim.Value = 0.5 * EffectiveIconSize;
+            DropScaleAnim.ValueTo = 0.65 * EffectiveIconSize;
 
             DropOpacityAnim.Value = 0.0;
             DropOpacityAnim.ValueTo = 1.0;
@@ -545,7 +560,7 @@ namespace WinLaunch
                 IconOpacityAnim.ValueTo = 1.0;
             }
 
-            DropScaleAnim.ValueTo = 0.5 * Settings.CurrentSettings.IconSize;
+            DropScaleAnim.ValueTo = 0.5 * EffectiveIconSize;
             DropOpacityAnim.ValueTo = 0.0;
 
             if (TextVisible)
