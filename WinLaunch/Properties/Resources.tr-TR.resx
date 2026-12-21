@@ -348,12 +348,6 @@
   <data name="LookAndFeel" xml:space="preserve">
     <value>Görünüm &amp; His</value>
   </data>
-  <data name="MakePortable" xml:space="preserve">
-    <value>taşınabilir yap</value>
-  </data>
-  <data name="MakePortableInfo" xml:space="preserve">
-    <value>Etkinleştirildiğinde, WinLaunch'ın yüklendiği klasördeki appdata yerine Veri dizininden yüklenmesini sağlar</value>
-  </data>
   <data name="MiddleMouseActivation" xml:space="preserve">
     <value>Fare orta tuş aktivasyonu</value>
   </data>
@@ -515,9 +509,6 @@
   </data>
   <data name="UpdateError" xml:space="preserve">
     <value>Sürüm bilgisi indirilemedi</value>
-  </data>
-  <data name="UpdateSilently" xml:space="preserve">
-    <value>Sessizce güncelle</value>
   </data>
   <data name="UseCustomBackground" xml:space="preserve">
     <value>Özel arka plan kullan</value>

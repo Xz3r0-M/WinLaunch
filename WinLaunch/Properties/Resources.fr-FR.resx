@@ -289,12 +289,6 @@
 	<data name="LookAndFeel" xml:space="preserve">
 		<value>Apparence</value>
 	</data>
-	<data name="MakePortable" xml:space="preserve">
-		<value>Rendre portable</value>
-	</data>
-	<data name="MakePortableInfo" xml:space="preserve">
-		<value>Lorsqu'il est activé, WinLaunch se charge à partir du répertoire Data dans le dossier dans lequel il est installé au lieu de appdata</value>
-	</data>
 	<data name="MiddleMouseActivation" xml:space="preserve">
 		<value>Activation avec le bouton milieu de la souris</value>
 	</data>
@@ -456,9 +450,6 @@
 	</data>
 	<data name="UpdateError" xml:space="preserve">
 		<value>Téléchargement des informations de la version impossible</value>
-	</data>
-	<data name="UpdateSilently" xml:space="preserve">
-		<value>Mettre à jour silencieusement</value>
 	</data>
 	<data name="UseCustomBackground" xml:space="preserve">
 		<value>Utiliser un arrière-plan personnalisé</value>

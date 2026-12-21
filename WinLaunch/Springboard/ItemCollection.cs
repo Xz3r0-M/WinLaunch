@@ -105,7 +105,7 @@ namespace WinLaunch
 
                         if (IsInCache(item.IconPath))
                         {
-                            fullPath = Path.Combine(PortabilityManager.IconCachePath, item.IconPath);
+                            fullPath = Path.Combine(AppPaths.IconCachePath, item.IconPath);
                         }
                         else
                         {
@@ -138,7 +138,7 @@ namespace WinLaunch
 
                 if (Path.GetExtension(path).ToLower() == ".lnk" && IsInCache(item.ApplicationPath))
                 {
-                    path = Path.Combine(PortabilityManager.LinkCachePath, path);
+                    path = Path.Combine(AppPaths.LinkCachePath, path);
                 }
 
                 //load file icon
@@ -156,7 +156,7 @@ namespace WinLaunch
 
                             if (IsInCache(item.IconPath))
                             {
-                                fullPath = Path.Combine(PortabilityManager.IconCachePath, item.IconPath);
+                                fullPath = Path.Combine(AppPaths.IconCachePath, item.IconPath);
                             }
                             else
                             {

@@ -202,7 +202,7 @@ namespace WinLaunch
             {
                 if (ItemCollection.IsInCache(filepath))
                 {
-                    filepath = Path.Combine(PortabilityManager.LinkCachePath, filepath);
+                    filepath = Path.Combine(AppPaths.LinkCachePath, filepath);
                     filepath = Path.GetFullPath(filepath);
                 }
 
@@ -311,7 +311,7 @@ namespace WinLaunch
 
                 if (Path.GetExtension(path).ToLower() == ".lnk" && ItemCollection.IsInCache(path))
                 {
-                    path = Path.Combine(PortabilityManager.LinkCachePath, path);
+                    path = Path.Combine(AppPaths.LinkCachePath, path);
                 }
 
                 this.ActiveItem.Icon = SBItem.LoadingImage;
@@ -352,10 +352,10 @@ namespace WinLaunch
                         //Set as IconPath
                         this.ActiveItem.IconPath = iconPath;
 
-                        if(!Directory.Exists(PortabilityManager.IconCachePath))
-                            Directory.CreateDirectory(PortabilityManager.IconCachePath);
+                        if(!Directory.Exists(AppPaths.IconCachePath))
+                            Directory.CreateDirectory(AppPaths.IconCachePath);
 
-                        MiscUtils.SaveBitmapImage(this.ActiveItem.Icon, Path.Combine(PortabilityManager.IconCachePath, iconPath));
+                        MiscUtils.SaveBitmapImage(this.ActiveItem.Icon, Path.Combine(AppPaths.IconCachePath, iconPath));
                     }
                     catch { }
 

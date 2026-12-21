@@ -289,12 +289,6 @@
 	<data name="LookAndFeel" xml:space="preserve">
 		<value>外観</value>
 	</data>
-	<data name="MakePortable" xml:space="preserve">
-		<value>ポータブルにする</value>
-	</data>
-	<data name="MakePortableInfo" xml:space="preserve">
-		<value>有効にすると、WinLaunch は、appdata ではなく、インストールされているフォルダーの Data ディレクトリからロードされます。</value>
-	</data>
 	<data name="MiddleMouseActivation" xml:space="preserve">
 		<value>Middle mouse activation</value>
 	</data>
@@ -456,9 +450,6 @@
 	</data>
 	<data name="UpdateError" xml:space="preserve">
 		<value>バージョン情報をダウンロードできませんでした</value>
-	</data>
-	<data name="UpdateSilently" xml:space="preserve">
-		<value>サイレント更新</value>
 	</data>
 	<data name="UseCustomBackground" xml:space="preserve">
 		<value>カスタム背景の使用</value>

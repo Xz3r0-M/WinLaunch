@@ -1,146 +1,119 @@
-﻿using System;
-using System.Collections.Generic;
+using System;
 using System.Diagnostics;
+using System.IO;
 using System.Net;
 using System.Reflection;
-using System.Security.Cryptography;
-using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
-using System.Xml;
+using System.Windows.Threading;
 
 namespace WinLaunch
 {
-    internal class UpdateCheck
+    internal static class UpdateCheck
     {
-        public static Window windowRef;
-        private static Thread CheckThread;
-        private static volatile bool running = false;
+        private const string ReleasesUrl = "https://github.com/Xz3r0-M/WinLaunch/releases/";
+        private static readonly DispatcherTimer Timer = new DispatcherTimer { Interval = TimeSpan.FromHours(1) };
+        private static Task<Uri> pending;
+        private static Version lastPrompt;
 
-        public static void AbortCheckThread()
+        static UpdateCheck()
         {
-            if(CheckThread != null)
-                CheckThread.Abort();
+            Timer.Tick += async (sender, args) => await CheckAsync(MainWindow.WindowRef, false);
         }
 
         public static void RunThreaded()
         {
-            if(!Settings.CurrentSettings.CheckForUpdates)
-            {
+            AbortCheckThread();
+            if (!Settings.CurrentSettings.CheckForUpdates)
                 return;
-            }
 
-            CheckThread = new Thread(new ThreadStart(() =>
-            {
-                while (true)
-                {
-                    try
-                    {
-                        //if(!FullscreenAppDetector.Detected(windowRef))
-                        {
-                            Run();
-                        }
-
-                        //only check once at the start for updates 
-                        if(!Settings.CurrentSettings.CheckForUpdatesFrequently)
-                        {
-                            return;
-                        }
-                    }
-                    catch { }
-                    Thread.Sleep(TimeSpan.FromHours(1));
-                }
-            }));
-
-            CheckThread.Start();
+            if (Settings.CurrentSettings.CheckForUpdatesFrequently)
+                Timer.Start();
+            _ = CheckAsync(MainWindow.WindowRef, false);
         }
 
-        public static bool Run()
+        public static void AbortCheckThread()
         {
-            if (running)
-                return false;
+            Timer.Stop();
+        }
 
-            running = true;
+        // GitHub redirects /latest to the latest stable release. No package is downloaded.
+        private static async Task<Uri> GetLatestReleaseAsync()
+        {
+            var request = (HttpWebRequest)WebRequest.Create(ReleasesUrl + "latest");
+            request.Method = "HEAD";
+            request.AllowAutoRedirect = false;
+            request.UserAgent = "WinLaunch/" + Assembly.GetExecutingAssembly().GetName().Version;
+            request.Timeout = 10000;
 
-            Version updateVersion = null;
-            string updateURL = null;
-            string updateSignature = null;
+            using (var response = (HttpWebResponse)await request.GetResponseAsync())
+            {
+                if ((int)response.StatusCode < 300 || (int)response.StatusCode >= 400 || response.Headers["Location"] == null)
+                    throw new InvalidDataException("GitHub did not return a release redirect.");
+
+                return new Uri(new Uri(ReleasesUrl + "latest"), response.Headers["Location"]);
+            }
+        }
+
+        private static Version ReleaseVersion(Uri page)
+        {
+            const string prefix = ReleasesUrl + "tag/";
+            if (!page.AbsoluteUri.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                throw new FormatException("Unexpected GitHub release page.");
+
+            string tag = page.AbsoluteUri.Substring(prefix.Length);
+            if (tag.StartsWith("v", StringComparison.OrdinalIgnoreCase))
+                tag = tag.Substring(1);
+
+            Version parsed;
+            if (!Version.TryParse(tag, out parsed))
+                throw new FormatException("Invalid GitHub release version.");
+
+            return new Version(parsed.Major, parsed.Minor, Math.Max(0, parsed.Build), Math.Max(0, parsed.Revision));
+        }
+
+        public static async Task CheckAsync(Window owner, bool manual)
+        {
+            if (owner == null || (!manual && pending != null))
+                return;
+
+            if (pending == null)
+                pending = GetLatestReleaseAsync();
 
             try
             {
-                string UpdateInfoURL = "http://bit.ly/1sjlwOI";
+                Uri releasePage = await pending;
+                Version latest = ReleaseVersion(releasePage);
+                Version current = Assembly.GetExecutingAssembly().GetName().Version;
 
-                using (var wc = new WebClient())
+                if (latest <= current)
                 {
-                    wc.Headers.Add(HttpRequestHeader.UserAgent, "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/97.0.4692.99 Safari/537.36");
-                    string xml = wc.DownloadString(UpdateInfoURL);
+                    if (manual)
+                        MessageBox.Show(owner, TranslationSource.Instance["LatestVersion"], "WinLaunch", MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
 
-                    XmlDocument doc = new XmlDocument();
-                    doc.LoadXml(xml);
+                if (!manual && latest == lastPrompt)
+                    return;
 
-                    string versionText = doc.GetElementsByTagName("version")[0].InnerText;
-                    updateVersion = new Version(versionText);
-                    updateURL = doc.GetElementsByTagName("url")[0].InnerText;
-                    updateSignature = doc.GetElementsByTagName("signature")[0].InnerText;
-
-                    //verify signature
-                    string unsignedMessage = updateURL + updateVersion;
-                    byte[] unsignedMessageBytes = System.Text.Encoding.Unicode.GetBytes(unsignedMessage);
-                    byte[] signedMessageBytes = Convert.FromBase64String(updateSignature);
-
-                    //create RSA public key
-                    string pubKeyString = "<RSAKeyValue><Modulus>nPnBFiUsgdANJct8U9CgFLMh0ygdBw8PiZ7G9eBn1K5g9CMlLAaIccRMXP+jl5OZ4fRs22DfiYhMYqkcF+pry31cP3osKlTx0/WsFVonuUfvm4urfM9KT8+nZwJ+37kHcq1f6MHdmb4dbS57XFWiBFWFmPRKccpkIgiXjgrh5JzBBvBS7Ig88M7eUTo/laX6etmMwAodIzPCDswILaoWLhu3QVKmO81Hci5EtREmjcnS9TWMJ6Czdh3/Z1fEAPJiQB2wTxj/CpyH7B+pS0Y/qA/4AqYgH/eTbnk7JHkmhkBSyPcA4Xy9yJrljhws/v9zWcARtSDSz3BEr+QPGnoPEQ==</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>";
-                    RSACryptoServiceProvider publicRSA = new RSACryptoServiceProvider();
-                    publicRSA.FromXmlString(pubKeyString);
-
-                    if (!publicRSA.VerifyData(unsignedMessageBytes, CryptoConfig.MapNameToOID("SHA512"), signedMessageBytes))
-                    {
-                        //invalid signature
-                        return false;
-                    }
+                lastPrompt = latest;
+                string message = TranslationSource.Instance["UpdateAvailableInfo"] + "\n\nVersion " + latest;
+                if (MessageBox.Show(owner, message, TranslationSource.Instance["UpdateAvailable"], MessageBoxButton.YesNo,
+                    MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
+                {
+                    Process.Start(new ProcessStartInfo(releasePage.AbsoluteUri) { UseShellExecute = true });
                 }
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                running = false;
-                throw e;
+                Debug.WriteLine(ex);
+                if (manual)
+                    MessageBox.Show(owner, TranslationSource.Instance["UpdateError"], "WinLaunch", MessageBoxButton.OK, MessageBoxImage.Error);
             }
-
-            Version version = Assembly.GetExecutingAssembly().GetName().Version;
-            if (version.CompareTo(updateVersion) < 0)
+            finally
             {
-                MainWindow.WindowRef.Dispatcher.Invoke(new Action(() =>
-                {
-                    if (Settings.CurrentSettings.UpdateSilently || MessageBox.Show(MainWindow.WindowRef, "Version " + updateVersion.ToString() + " " + TranslationSource.Instance["UpdateAvailableInfo"], TranslationSource.Instance["UpdateAvailable"], MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes) == MessageBoxResult.Yes)
-                    {
-                        try
-                        {
-                            //Run the updater
-                            ProcessStartInfo startInfo = new ProcessStartInfo();
-                            startInfo.UseShellExecute = true;
-                            startInfo.FileName = "Update.exe";
-
-                            if(Settings.CurrentSettings.UpdateSilently)
-                                startInfo.Arguments = "-silent";
-
-                            Process.Start(startInfo);
-
-                            MainWindow.WindowRef.Close();
-                            Environment.Exit(0);
-                        }
-                        catch
-                        {
-                            MessageBox.Show(MainWindow.WindowRef, "unable to find Update.exe, please repair WinLaunch using the Setup!", "Winlaunch Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                            Environment.Exit(0);
-                        }
-                    }
-                }));
-
-                running = false;
-                return true;
+                pending = null;
             }
-
-            running = false;
-            return false;
         }
     }
 }

@@ -289,12 +289,6 @@
 	<data name="LookAndFeel" xml:space="preserve">
 		<value>Megjelenés</value>
 	</data>
-	<data name="MakePortable" xml:space="preserve">
-		<value>Legyen hordozható</value>
-	</data>
-	<data name="MakePortableInfo" xml:space="preserve">
-		<value>Ha engedélyezve van, a WinLaunch az appdata helyett annak a mappának a Data könyvtárából töltődik be, amelybe telepítve van</value>
-	</data>
 	<data name="MiddleMouseActivation" xml:space="preserve">
 		<value>Aktiválás a középső egérgombbal</value>
 	</data>
@@ -456,9 +450,6 @@
 	</data>
 	<data name="UpdateError" xml:space="preserve">
 		<value>Nem sikerült letölteni a változat értesít!</value>
-	</data>
-	<data name="UpdateSilently" xml:space="preserve">
-		<value>Csendes frissítés</value>
 	</data>
 	<data name="UseCustomBackground" xml:space="preserve">
 		<value>Egyéni Háttér</value>

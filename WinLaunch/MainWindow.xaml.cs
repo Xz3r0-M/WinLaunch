@@ -117,7 +117,7 @@ namespace WinLaunch
             //when autostarted path is screwed up (c:/windows/system32/)
             SetHomeDirectory();
 
-            PortabilityManager.Init();
+            AppPaths.Initialize();
 
             //show eula
             Eula.ShowEULA();
@@ -224,7 +224,7 @@ namespace WinLaunch
             try
             {
                 //do in parallel?
-                if (!File.Exists(PortabilityManager.ItemsPath) && backupManager.GetLatestBackup() != null || !SBM.IC.LoadFromXML(PortabilityManager.ItemsPath))
+                if (!File.Exists(AppPaths.ItemsPath) && backupManager.GetLatestBackup() != null || !SBM.IC.LoadFromXML(AppPaths.ItemsPath))
                 {
                     //item loading failed
                     //backup procedure

@@ -289,12 +289,6 @@
 	<data name="LookAndFeel" xml:space="preserve">
 		<value>外观</value>
 	</data>
-	<data name="MakePortable" xml:space="preserve">
-		<value>使便携</value>
-	</data>
-	<data name="MakePortableInfo" xml:space="preserve">
-		<value>启用后，WinLaunch 将从安装它的文件夹中的 Data 目录而不是 appdata 加载</value>
-	</data>
 	<data name="MiddleMouseActivation" xml:space="preserve">
 		<value>鼠标中建激活</value>
 	</data>
@@ -452,13 +446,10 @@
 		<value>有可用的更新</value>
 	</data>
 	<data name="UpdateAvailableInfo" xml:space="preserve">
-		<value>WinLaunch已发布了新的版本，您希望更新吗？</value>
+		<value>WinLaunch 已发布新版本，是否打开 GitHub 发布页面？</value>
 	</data>
 	<data name="UpdateError" xml:space="preserve">
 		<value>无法下载版本信息 </value>
-	</data>
-	<data name="UpdateSilently" xml:space="preserve">
-		<value>静默更新</value>
 	</data>
 	<data name="UseCustomBackground" xml:space="preserve">
 		<value>使用自定义背景</value>

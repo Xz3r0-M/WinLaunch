@@ -245,15 +245,6 @@
                                         Fill="{StaticResource SeperatorBrush}" />
                                 </StackPanel>
 
-                                <StackPanel>
-                                    <CheckBox x:Name="cbMakePortable"
-                                        Margin="0,0,0,2"
-                                        Content="{my:Loc MakePortable}" />
-                                    <TextBlock
-                                        Foreground="#FF646464"
-                                        Text="{my:Loc MakePortableInfo}"
-                                        TextWrapping="WrapWithOverflow" />
-                                </StackPanel>
                             </StackPanel>
                         </GroupBox>
                     </StackPanel>
@@ -884,11 +875,6 @@
                                     Margin="0,10,0,0"
                                     Content="{my:Loc CheckForUpdatesFrequently}"
                                     IsChecked="{Binding settings.CheckForUpdatesFrequently}" />
-                                <CheckBox x:Name="cbUpdateSilently"
-                                    Margin="0,10,0,10"
-                                    Content="{my:Loc UpdateSilently}"
-                                    IsChecked="{Binding settings.UpdateSilently}" />
-
 
                                 <Button x:Name="btnCheckUpdate"
                                     Height="24"

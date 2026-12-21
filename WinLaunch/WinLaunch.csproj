@@ -189,7 +189,8 @@
     <Compile Include="MainWindow\Rendering.cs" />
     <Compile Include="MainWindow\SettingsManagement.cs" />
     <Compile Include="MainWindow\WindowManagement.cs" />
-    <Compile Include="PortabilityManager.cs" />
+    <Compile Include="AppPaths.cs" />
+    <Compile Include="Utils\ConfigurationBackup.cs" />
     <Compile Include="Properties\Resources.Designer.cs">
       <DependentUpon>Resources.resx</DependentUpon>
       <AutoGen>True</AutoGen>

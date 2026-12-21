@@ -28,7 +28,7 @@ namespace WinLaunch
         {
             try
             {
-                string ItemPath = Path.GetDirectoryName(PortabilityManager.ItemsPath);
+                string ItemPath = AppPaths.Root;
                 string ItemBackupPath = Path.Combine(ItemPath, "ICBackup");
 
                 if (!Directory.Exists(ItemBackupPath))
@@ -79,7 +79,7 @@ namespace WinLaunch
         {
             List<BackupEntry> backups = new List<BackupEntry>();
 
-            string ItemPath = Path.GetDirectoryName(PortabilityManager.ItemsPath);
+            string ItemPath = AppPaths.Root;
             string ItemBackupPath = Path.Combine(ItemPath, "ICBackup");
 
             if (!Directory.Exists(ItemBackupPath))

@@ -15,7 +15,6 @@ namespace WinLaunch
         public Version version = null;
 
         public bool CheckForUpdatesFrequently { get; set; }
-        public bool UpdateSilently { get; set; }
 
         public bool SortItemsAlphabetically { get; set; }
         public bool SortFoldersFirst { get; set; }
@@ -150,7 +149,6 @@ namespace WinLaunch
 
             CheckForUpdatesFrequently = true;
             CheckForUpdates = true;
-            UpdateSilently = false;
 
             WatchForDesktopLinks = true;
             DeleteDesktopLinksAfterAdding = false;
@@ -209,7 +207,7 @@ namespace WinLaunch
                 Settings config;
 
                 //clean access pattern
-                using (FileStream fs = new FileStream(PortabilityManager.SettingsPath, FileMode.Open))
+                using (FileStream fs = new FileStream(AppPaths.SettingsPath, FileMode.Open))
                 {
                     using (XmlReader read = XmlReader.Create(fs))
                     {
@@ -245,7 +243,7 @@ namespace WinLaunch
                 }
                 catch { }
 
-                using (FileStream fs = new FileStream(PortabilityManager.SettingsPath, FileMode.Create))
+                using (FileStream fs = new FileStream(AppPaths.SettingsPath, FileMode.Create))
                 {
                     using (XmlWriter write = XmlWriter.Create(fs))
                     {

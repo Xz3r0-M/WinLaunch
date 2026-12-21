@@ -1,5 +1,5 @@
-﻿using Microsoft.Win32;
-using System;
+﻿using System;
+using System.IO;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
@@ -70,25 +70,14 @@ namespace WinLaunch
 
         public static bool IsEULAshown()
         {
-            try
-            {
-                int shownVersion = (int)Registry.GetValue(@"HKEY_CURRENT_USER\SOFTWARE\WinLaunch", "EULA", 0);
-
-                if(shownVersion == EULAversion)
-                {
-                    return true;
-                }
-            }
-            catch { }
-
-            return false;
+            return File.Exists(System.IO.Path.Combine(AppPaths.Root, "EulaAccepted"));
         }
 
         public static void SaveEULAshown()
         {
             try
             {
-                Registry.SetValue(@"HKEY_CURRENT_USER\SOFTWARE\WinLaunch", "EULA", EULAversion);
+                File.WriteAllText(System.IO.Path.Combine(AppPaths.Root, "EulaAccepted"), EULAversion.ToString());
             }
             catch { }
         }

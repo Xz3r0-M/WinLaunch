@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -85,26 +84,11 @@ namespace WinLaunch
             cbEnableCustomBackground.Checked += UpdateCustomBackground;
             cbEnableCustomBackground.Unchecked += UpdateBackground;
 
-            cbCheckForUpdatesFrequently.Unchecked += CbCheckForUpdatesFrequently_Unchecked;
-            cbCheckForUpdatesFrequently.Checked += CbCheckForUpdatesFrequently_Checked;
-
             cbSortAlphabetically.Checked += CbSortAlphabetically_Checked;
             cbSortAlphabetically.Unchecked += CbSortAlphabetically_Unchecked;
-
             cbSortFoldersFirst.Checked += CbSortFoldersFirst_Checked;
             cbSortFoldersFirst.Unchecked += CbSortFoldersFirst_Unchecked;
-
             cbSortFolderContentsOnly.Checked += CbSortFolderContentsOnly_Checked;
-        }
-
-        private void CbCheckForUpdatesFrequently_Checked(object sender, RoutedEventArgs e)
-        {
-            UpdateCheck.RunThreaded();
-        }
-
-        private void CbCheckForUpdatesFrequently_Unchecked(object sender, RoutedEventArgs e)
-        {
-            UpdateCheck.AbortCheckThread();
         }
 
         private void tbTranslationLink_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -139,7 +123,6 @@ namespace WinLaunch
             InitLocalization();
             InitSortAlphabetically();
             InitAutostart();
-            InitPortability();
             InitScreenSelection();
             InitHotkey();
             InitDeskMode();
@@ -149,31 +132,15 @@ namespace WinLaunch
             tbVersion.Text = Assembly.GetExecutingAssembly().GetName().Version.ToString();
         }
 
-        private void InitPortability()
-        {
-            cbMakePortable.IsChecked = PortabilityManager.IsPortable;
-        }
 
-        void ApplySettings()
+
+
+        private void ApplySettings()
         {
             ApplyAutostart();
             ApplyColumnsSetting();
             ApplyDeskMode();
-            ApplyPortability();
-        }
-
-        private void ApplyPortability()
-        {
-            if ((bool)cbMakePortable.IsChecked && !PortabilityManager.IsPortable)
-            {
-                //make portable 
-                PortabilityManager.MakePortable(mainWindow.SBM.IC);
-            }
-            else if (!(bool)cbMakePortable.IsChecked && PortabilityManager.IsPortable)
-            {
-                //make installed
-                PortabilityManager.MakeInstalled();
-            }
+            UpdateCheck.RunThreaded();
         }
 
         private void ApplyDeskMode()
@@ -553,21 +520,10 @@ namespace WinLaunch
             Clipboard.SetText("winlaunch.official@gmail.com");
         }
 
-        private void btnCheckUpdate_Click(object sender, RoutedEventArgs e)
+        private async void btnCheckUpdate_Click(object sender, RoutedEventArgs e)
         {
-            try
-            {
-                if (!UpdateCheck.Run())
-                {
-                    MessageBox.Show(TranslationSource.Instance["LatestVersion"], "", MessageBoxButton.OK, MessageBoxImage.Information);
-                }
-            }
-            catch
-            {
-                MessageBox.Show(TranslationSource.Instance["UpdateError"], "Winlaunch Error", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
+            await UpdateCheck.CheckAsync(this, true);
         }
-
         private void btnDiscord_Click(object sender, RoutedEventArgs e)
         {
             this.Close();
@@ -601,87 +557,41 @@ namespace WinLaunch
         #region Backup and Restore
         private void btnSaveBackup_Click(object sender, RoutedEventArgs e)
         {
-            string settingsDir = "";
-            if (PortabilityManager.IsPortable)
+            SaveFileDialog sfd = new SaveFileDialog
             {
-                settingsDir = PortabilityManager.PortableDirectory;
-            }
-            else
-            {
-                settingsDir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WinLaunch");
-            }
-
-            SaveFileDialog sfd = new SaveFileDialog();
-            sfd.Filter = "WinLaunch Backup|*.WLbackup";
-            sfd.FileName = "WinLaunch." + DateTime.Now.ToString("MM.dd.yyyy");
-            sfd.OverwritePrompt = true;
+                Filter = "WinLaunch Backup|*.WLbackup",
+                FileName = "WinLaunch." + DateTime.Now.ToString("MM.dd.yyyy"),
+                OverwritePrompt = true
+            };
 
             if ((bool)sfd.ShowDialog())
             {
                 try
                 {
-                    //save current settings
                     Settings.SaveSettings(settings);
-
-                    if (File.Exists(sfd.FileName))
-                    {
-                        File.Delete(sfd.FileName);
-                    }
-
-                    ZipFile.CreateFromDirectory(settingsDir, sfd.FileName);
+                    ConfigurationBackup.Create(sfd.FileName);
+                    MessageBox.Show(TranslationSource.Instance["BackupCreateSuccess"] + " " + sfd.FileName, TranslationSource.Instance["Success"], MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 catch (Exception ex)
                 {
                     MessageBox.Show(TranslationSource.Instance["BackupCreateError"] + ex.Message, TranslationSource.Instance["Error"], MessageBoxButton.OK, MessageBoxImage.Error);
-                    return;
                 }
-
-                MessageBox.Show(TranslationSource.Instance["BackupCreateSuccess"] + " " + sfd.FileName, TranslationSource.Instance["Success"], MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
 
         private void btnLoadBackup_Click(object sender, RoutedEventArgs e)
         {
-            string settingsDir = "";
-            if (PortabilityManager.IsPortable)
+            OpenFileDialog ofd = new OpenFileDialog { Filter = "WinLaunch Backup|*.WLbackup" };
+            if ((bool)ofd.ShowDialog() && MessageBox.Show(TranslationSource.Instance["BackupRestoreInfo"], TranslationSource.Instance["BackupRestore"], MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
             {
-                settingsDir = PortabilityManager.PortableDirectory;
-            }
-            else
-            {
-                settingsDir = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WinLaunch");
-            }
-
-            OpenFileDialog ofd = new OpenFileDialog();
-            ofd.Filter = "WinLaunch Backup|*.WLbackup";
-
-            if ((bool)ofd.ShowDialog())
-            {
-                if (MessageBox.Show(TranslationSource.Instance["BackupRestoreInfo"], TranslationSource.Instance["BackupRestore"], MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+                try
                 {
-                    try
-                    {
-                        try
-                        {
-                            //delete folder contents
-                            Directory.Delete(settingsDir, true);
-                        }
-                        catch
-                        {
-                            Process.Start(settingsDir);
-                            throw new Exception(TranslationSource.Instance["BackupDeleteFilesManually"] + " " + settingsDir);
-                        }
-
-                        //unzip into it
-                        ZipFile.ExtractToDirectory(ofd.FileName, settingsDir);
-
-                        //restart winlaunch
-                        MiscUtils.RestartApplication();
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show(TranslationSource.Instance["BackupRestoreError"] + " " + ex.Message, TranslationSource.Instance["Error"], MessageBoxButton.OK, MessageBoxImage.Error);
-                    }
+                    ConfigurationBackup.Restore(ofd.FileName);
+                    MiscUtils.RestartApplication();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(TranslationSource.Instance["BackupRestoreError"] + " " + ex.Message, TranslationSource.Instance["Error"], MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }

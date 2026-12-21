@@ -289,12 +289,6 @@
 	<data name="LookAndFeel" xml:space="preserve">
 		<value>Вигляд</value>
 	</data>
-	<data name="MakePortable" xml:space="preserve">
-		<value>Зробити портативним</value>
-	</data>
-	<data name="MakePortableInfo" xml:space="preserve">
-		<value>Якщо ввімкнено, WinLaunch завантажуватиметься з каталогу даних у папці, у якій його встановлено, замість appdata</value>
-	</data>
 	<data name="MiddleMouseActivation" xml:space="preserve">
 		<value>Активація середньою кнопкою миші</value>
 	</data>
@@ -456,9 +450,6 @@
 	</data>
 	<data name="UpdateError" xml:space="preserve">
 		<value>Не вдалося завантажити інформацію про версію</value>
-	</data>
-	<data name="UpdateSilently" xml:space="preserve">
-		<value>Оновлення без звуку</value>
 	</data>
 	<data name="UseCustomBackground" xml:space="preserve">
 		<value>Використати власний фон</value>

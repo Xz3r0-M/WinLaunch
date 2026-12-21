@@ -102,7 +102,7 @@ namespace WinLaunch
             //try loading themed image from disk 
             try
             {
-                bitmapSource = MiscUtils.LoadBitmapImage(PortabilityManager.ThemePath + themePath);
+                bitmapSource = MiscUtils.LoadBitmapImage(AppPaths.ThemePath + themePath);
 
                 if (bitmapSource != null)
                 {
@@ -152,8 +152,8 @@ namespace WinLaunch
             #endregion
 
             //if theme specifies a center image but no arrow image, use vector folder
-            if (File.Exists(PortabilityManager.ThemePath + "/folder/center.png") &&
-                !File.Exists(PortabilityManager.ThemePath + "/folder/arrow.png"))
+            if (File.Exists(AppPaths.ThemePath + "/folder/center.png") &&
+                !File.Exists(AppPaths.ThemePath + "/folder/arrow.png"))
             {
                 shouldUseVectorFolder = true;
             }
@@ -201,39 +201,39 @@ namespace WinLaunch
         #region Save Images
         public void SaveBlurredBackground()
         {
-            if (!Directory.Exists(PortabilityManager.ThemePath))
-                Directory.CreateDirectory(PortabilityManager.ThemePath);
+            if (!Directory.Exists(AppPaths.ThemePath))
+                Directory.CreateDirectory(AppPaths.ThemePath);
 
             if (BlurredBackground != null)
-                MiscUtils.SaveBitmapImage(BlurredBackground, PortabilityManager.ThemePath + "/blurred_bg.png");
+                MiscUtils.SaveBitmapImage(BlurredBackground, AppPaths.ThemePath + "/blurred_bg.png");
         }
 
         public void SaveBackground()
         {
-            if (!Directory.Exists(PortabilityManager.ThemePath))
-                Directory.CreateDirectory(PortabilityManager.ThemePath);
+            if (!Directory.Exists(AppPaths.ThemePath))
+                Directory.CreateDirectory(AppPaths.ThemePath);
 
             if (Background != null)
-                MiscUtils.SaveBitmapImage(Background, PortabilityManager.ThemePath + "/bg.png");
+                MiscUtils.SaveBitmapImage(Background, AppPaths.ThemePath + "/bg.png");
         }
 
         public void SaveClosebox()
         {
-            if (!Directory.Exists(PortabilityManager.ThemePath))
-                Directory.CreateDirectory(PortabilityManager.ThemePath);
+            if (!Directory.Exists(AppPaths.ThemePath))
+                Directory.CreateDirectory(AppPaths.ThemePath);
 
             if (CloseBox != null)
-                MiscUtils.SaveBitmapImage(CloseBox, PortabilityManager.ThemePath + "/closebox.png");
+                MiscUtils.SaveBitmapImage(CloseBox, AppPaths.ThemePath + "/closebox.png");
         }
 
 
         public void SaveFolderIcon()
         {
-            if (!Directory.Exists(PortabilityManager.ThemePath))
-                Directory.CreateDirectory(PortabilityManager.ThemePath);
+            if (!Directory.Exists(AppPaths.ThemePath))
+                Directory.CreateDirectory(AppPaths.ThemePath);
 
             if (FolderIcon != null)
-                MiscUtils.SaveBitmapImage(FolderIcon, PortabilityManager.ThemePath + "/folder_icon.png");
+                MiscUtils.SaveBitmapImage(FolderIcon, AppPaths.ThemePath + "/folder_icon.png");
         }
         #endregion
 
@@ -267,12 +267,12 @@ namespace WinLaunch
         {
             Theme theme = null;
 
-            if (!System.IO.Directory.Exists(PortabilityManager.ThemePath))
+            if (!System.IO.Directory.Exists(AppPaths.ThemePath))
                 return new Theme();
 
             try
             {
-                using (FileStream fs = new FileStream(PortabilityManager.ThemePath + "/theme.xml", FileMode.Open))
+                using (FileStream fs = new FileStream(AppPaths.ThemePath + "/theme.xml", FileMode.Open))
                 {
                     using (XmlReader read = XmlReader.Create(fs))
                     {
@@ -293,10 +293,10 @@ namespace WinLaunch
         {
             try
             {
-                if (!System.IO.Directory.Exists(PortabilityManager.ThemePath))
-                    System.IO.Directory.CreateDirectory(PortabilityManager.ThemePath);
+                if (!System.IO.Directory.Exists(AppPaths.ThemePath))
+                    System.IO.Directory.CreateDirectory(AppPaths.ThemePath);
 
-                using (FileStream fs = new FileStream(PortabilityManager.ThemePath + "/theme.xml", FileMode.Create))
+                using (FileStream fs = new FileStream(AppPaths.ThemePath + "/theme.xml", FileMode.Create))
                 {
                     using (XmlWriter write = XmlWriter.Create(fs))
                     {

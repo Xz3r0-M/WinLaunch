@@ -289,12 +289,6 @@
 	<data name="LookAndFeel" xml:space="preserve">
 		<value>Оформление</value>
 	</data>
-	<data name="MakePortable" xml:space="preserve">
-		<value>Сделать портативным</value>
-	</data>
-	<data name="MakePortableInfo" xml:space="preserve">
-		<value>Если этот параметр включен, WinLaunch будет загружаться из каталога Data в папке, в которой он установлен, а не из appdata.</value>
-	</data>
 	<data name="MiddleMouseActivation" xml:space="preserve">
 		<value>Активация средней кнопкой мыши</value>
 	</data>
@@ -456,9 +450,6 @@
 	</data>
 	<data name="UpdateError" xml:space="preserve">
 		<value>Не удалось скачать информацию о версии</value>
-	</data>
-	<data name="UpdateSilently" xml:space="preserve">
-		<value>Обновить молча</value>
 	</data>
 	<data name="UseCustomBackground" xml:space="preserve">
 		<value>Использовать свой фон</value>

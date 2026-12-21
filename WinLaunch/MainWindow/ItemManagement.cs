@@ -361,7 +361,7 @@ namespace WinLaunch
                     //cache lnk files
                     if (Extension == ".lnk")
                     {
-                        string cacheDir = PortabilityManager.LinkCachePath;
+                        string cacheDir = AppPaths.LinkCachePath;
 
                         if (!Directory.Exists(cacheDir))
                         {

@@ -82,7 +82,7 @@ namespace WinLaunch
             {
                 if (ItemCollection.IsInCache(Item.ApplicationPath))
                 {
-                    path = Path.Combine(PortabilityManager.LinkCachePath, path);
+                    path = Path.Combine(AppPaths.LinkCachePath, path);
                     path = Path.GetFullPath(path);
                 }
 
@@ -278,7 +278,7 @@ namespace WinLaunch
 
                             if (ItemCollection.IsInCache(Item.ApplicationPath))
                             {
-                                path = Path.Combine(PortabilityManager.LinkCachePath, path);
+                                path = Path.Combine(AppPaths.LinkCachePath, path);
                                 path = Path.GetFullPath(path);
                             }
                         }
@@ -345,14 +345,7 @@ namespace WinLaunch
             //Init DPI Scaling
             MiscUtils.GetDPIScale();
 
-            //setup appdata directory
-            string appData = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WinLaunch");
-            if (!System.IO.Directory.Exists(appData))
-            {
-                System.IO.Directory.CreateDirectory(appData);
-            }
-
-            if (!System.IO.File.Exists(PortabilityManager.ItemsPath))
+            if (!System.IO.File.Exists(AppPaths.ItemsPath))
             {
                 //Set autostart
                 Autostart.SetAutoStart("WinLaunch", Assembly.GetExecutingAssembly().Location, " -hide");
@@ -441,7 +434,7 @@ namespace WinLaunch
             #endregion hook up events
 
             //show if not hidden and on first ever startup
-            if (!System.IO.File.Exists(PortabilityManager.ItemsPath) || !StartHidden)
+            if (!System.IO.File.Exists(AppPaths.ItemsPath) || !StartHidden)
             {
                 //show window
                 if (!Settings.CurrentSettings.DeskMode)
@@ -532,8 +525,8 @@ namespace WinLaunch
 
             try
             {
-                SBM.IC.SaveToXML(PortabilityManager.ItemsPath);
-                backupManager.AddBackup(PortabilityManager.ItemsPath);
+                SBM.IC.SaveToXML(AppPaths.ItemsPath);
+                backupManager.AddBackup(AppPaths.ItemsPath);
             }
             catch (Exception e)
             {
