@@ -21,22 +21,11 @@ namespace WinLaunch
             //Check for updates
             UpdateCheck.RunThreaded();
 
-            //show the welcome dialog if version is new
+            // Keep the stored version current without opening the removed welcome dialog.
             if (Assembly.GetExecutingAssembly().GetName().Version > Settings.CurrentSettings.version)
             {
-                if (Settings.CurrentSettings.version == new Version("0.0.0.0"))
-                {
-                    FirstLaunch = true;
-                }
-
                 Settings.CurrentSettings.version = Assembly.GetExecutingAssembly().GetName().Version;
                 Settings.SaveSettings(Settings.CurrentSettings);
-
-                if(!StartHidden)
-                {
-                    Welcome welcome = new Welcome();
-                    welcome.ShowDialog();
-                }
             }
         }
 
@@ -73,7 +62,7 @@ namespace WinLaunch
             }
             catch
             {
-                MessageBox.Show("Could not initialize some activation methods", "Winlaunch Error");
+                ModernDialog.Show("Could not initialize some activation methods", "Winlaunch Error");
             }
         }
 
@@ -169,7 +158,7 @@ namespace WinLaunch
             }
             catch (System.ComponentModel.Win32Exception ex)
             {
-                MessageBox.Show(this, ex.Message, TranslationSource.Instance["HotKeyActivation"],
+                ModernDialog.Show(this, ex.Message, TranslationSource.Instance["HotKeyActivation"],
                     MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }

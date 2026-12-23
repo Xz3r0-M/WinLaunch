@@ -120,7 +120,7 @@ namespace WinLaunch
         #region Main Context Menu
         private void miRefreshInstalledApps_Clicked(object sender, RoutedEventArgs e)
         {
-            if (MessageBox.Show(TranslationSource.Instance["ReallyRefreshInstalledApps"], TranslationSource.Instance["RefreshInstalledApps"], MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+            if (ModernDialog.Show(TranslationSource.Instance["ReallyRefreshInstalledApps"], TranslationSource.Instance["RefreshInstalledApps"], MessageBoxButton.YesNo) == MessageBoxResult.Yes)
             {
                 AddDefaultApps();
             }
@@ -173,13 +173,13 @@ namespace WinLaunch
 
         private async void miQuitClicked(object sender, RoutedEventArgs e)
         {
-            if (quitting || MessageBox.Show(this, TranslationSource.Instance["CloseWarning"], TranslationSource.Instance["Quit"],
+            if (quitting || ModernDialog.Show(this, TranslationSource.Instance["CloseWarning"], TranslationSource.Instance["Quit"],
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
 
             await QuitAsync();
         }
 
-        private async Task QuitAsync()
+        internal async Task QuitAsync()
         {
             if (quitting) return;
             quitting = true;
@@ -208,7 +208,7 @@ namespace WinLaunch
                 UpdateHotCornerSettings();
                 UpdateMiddleMouseButtonActivator();
                 ActivatorsEnabled = true;
-                MessageBox.Show(this, error.Message, TranslationSource.Instance["Error"], MessageBoxButton.OK, MessageBoxImage.Error);
+                ModernDialog.Show(this, error.Message, TranslationSource.Instance["Error"], MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 
@@ -217,6 +217,7 @@ namespace WinLaunch
             dka.StopListening();
             wka.StopListening();
             UpdateCheck.AbortCheckThread();
+            trayIconService?.Dispose();
             IsDesktopChild = false;
             UpdateDeskModeRectTimer?.Stop();
             CompositionTargetEx.FrameUpdating -= RenderFrame;
@@ -388,14 +389,14 @@ namespace WinLaunch
                     }
                     catch //(Exception ex)
                     {
-                        //MessageBox.Show(ex.Message);
+                        //ModernDialog.Show(ex.Message);
                     }
                 }
             }
             catch (Exception ex)
             {
                 CrashReporter.Report(ex);
-                MessageBox.Show(ex.Message);
+                ModernDialog.Show(ex.Message);
             }
         }
 
@@ -428,6 +429,12 @@ namespace WinLaunch
             //init springboard manager
             InitSBM();
 
+            // Keep startup hidden while assets load. A visible launch gets a loading
+            // surface only after the asynchronous theme and item pipeline completes.
+            Visibility = Visibility.Hidden;
+            IsHidden = true;
+            ShowLoadingScreen();
+
             //begin loading theme
             BeginLoadTheme(() =>
             {
@@ -441,34 +448,48 @@ namespace WinLaunch
                         //apply theme
                         InitTheme();
 
-                        //add default apps on first launch
-                        if (FirstLaunch)
-                        {
-                            //new install
-                            //add default apps
+                        //add default apps on a new installation. This is intentionally
+                        //based on the missing items file, not the stored app version.
+                        if (!File.Exists(AppPaths.ItemsPath))
                             AddDefaultApps();
-                        }
 
-                        //fly items in 
+                        //Show immediately; entrance animation is intentionally disabled.
                         StartFlyInAnimation();
                     }
                     catch (Exception ex)
                     {
                         CrashReporter.Report(ex);
-                        MessageBox.Show(ex.Message);
+                        ModernDialog.Show(ex.Message);
                     }
 
-                    ActivatorsEnabled = true;
+                    // Complete all visual state before making the window visible.
+                    StartFlyInAnimation();
                     LoadingAssets = false;
+                    ActivatorsEnabled = true;
 
-                    // The window is now visible and has its real fullscreen
-                    // size. Ensure the drawer shells are laid out and their
-                    // closed peek strips are visible before accepting input.
+                    if (Settings.CurrentSettings.DeskMode)
+                    {
+                        RevealWindow();
+                        MakeDesktopChildWindow();
+                    }
+                    else if (!StartHidden)
+                    {
+                        RevealWindow();
+                    }
+                    else
+                    {
+                        Visibility = Visibility.Hidden;
+                        IsHidden = true;
+                    }
+
+                    // The window now has its real fullscreen size. Ensure the
+                    // drawer shells are laid out before accepting input.
                     UpdateDrawerLayout();
                 });
             });
 
             InitSettings();
+            trayIconService.SetEnabled(Settings.CurrentSettings.TrayIconEnabled);
 
             #region hook up events
 
@@ -513,43 +534,8 @@ namespace WinLaunch
             SBM.ItemsUpdated += SBM_ItemsUpdated;
             #endregion hook up events
 
-            //show if not hidden and on first ever startup
-            if (!System.IO.File.Exists(AppPaths.ItemsPath) || !StartHidden)
-            {
-                //show window
-                if (!Settings.CurrentSettings.DeskMode)
-                {
-                    Task.Factory.StartNew(() =>
-                    {
-                        //fix positioning bug
-                        Thread.Sleep(100);
-                    }).ContinueWith(t =>
-                    {
-                        RevealWindow();
-                    }, TaskScheduler.FromCurrentSynchronizationContext());
-                }
-            }
-            else
-            {
-                if (!Settings.CurrentSettings.DeskMode)
-                {
-                    this.Visibility = System.Windows.Visibility.Hidden;
-                    IsHidden = true;
-                }
-            }
-
-            if (Settings.CurrentSettings.DeskMode)
-            {
-                Task.Factory.StartNew(() =>
-                {
-                    //fix positioning bug
-                    Thread.Sleep(100);
-                }).ContinueWith(t =>
-                {
-                    RevealWindow();
-                    MakeDesktopChildWindow();
-                }, TaskScheduler.FromCurrentSynchronizationContext());
-            }
+            // Startup remains hidden until the assets are ready and RevealWindow
+            // explicitly sets the final visible state.
 
             e.Handled = true;
         }
@@ -616,7 +602,7 @@ namespace WinLaunch
             catch (Exception e)
             {
                 itemsDirty = true;
-                MessageBox.Show("Could not save items: " + e.Message);
+                ModernDialog.Show("Could not save items: " + e.Message);
             }
         }
 

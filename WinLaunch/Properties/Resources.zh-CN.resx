@@ -402,11 +402,7 @@
 	</data>
 	<data name="ShowSearchBar" xml:space="preserve">
 		<value>显示搜索栏</value>
-	</data>
-	<data name="ShowWelcomeDialog" xml:space="preserve">
-		<value>显示欢迎对话框</value>
-	</data>
-	<data name="SortFolderContentsOnly" xml:space="preserve">
+	</data><data name="SortFolderContentsOnly" xml:space="preserve">
 		<value>仅对文件夹的内容进行排序</value>
 	</data>
 	<data name="SortFoldersFirst" xml:space="preserve">

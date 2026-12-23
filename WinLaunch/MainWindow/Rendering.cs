@@ -399,56 +399,31 @@ namespace WinLaunch
 
         private void StartLaunchAnimations(SBItem Item)
         {
-            FadingOut = true;
-            StartingItem = true;
-
-            //CanvasScaleAnim.speed = 0.32 * Theme.CurrentTheme.FlyOutAnimationSpeed;
-            //CanvasScaleAnim.Value = 1.0;
-            //CanvasScaleAnim.ValueTo = 0.9;
-
-            CanvasOpacityAnim.duration = 300;
-            CanvasOpacityAnim.Value = 1.0;
-            CanvasOpacityAnim.ValueTo = 0.0;
-
-            Item.ScaleAnim.duration = 300;
-            Item.ScaleAnim.Value = 1.0;
-            Item.ScaleAnim.ValueTo = 1.6;
-
+            // Launchpad show/hide is intentionally instantaneous.
+            FadingOut = false;
+            StartingItem = false;
+            HideWinLaunch();
         }
 
         public void StartFlyInAnimation()
         {
             FadingOut = false;
-
-            CanvasScaleAnim.duration = 400;
-            CanvasScaleAnim.Value = 0.9;
-            CanvasScaleAnim.ValueTo = 1.0;
-
-            CanvasOpacityAnim.duration = 450;
-            CanvasOpacityAnim.Value = 0.0;
-            CanvasOpacityAnim.ValueTo = 1.0;
-
-            //reposition background
+            CanvasScaleAnim.Value = CanvasScaleAnim.ValueTo = 1.0;
+            CanvasOpacityAnim.Value = CanvasOpacityAnim.ValueTo = 1.0;
+            MainCanvasScale.ScaleX = MainCanvasScale.ScaleY = 1.0;
+            MainCanvas.Opacity = 1.0;
+            bdSearch.Opacity = 1.0;
+            Wallpaperbottom.Opacity = 1.0;
+            PageCounter.Opacity = 1.0;
+            Wallpapernoblur.Opacity = 0.0;
             SetBackgroundPosition();
         }
 
         public void StartFlyOutAnimation()
         {
-            FadingOut = true;
-
-            CanvasScaleAnim.duration = 300;
-            CanvasScaleAnim.Value = 1.0;
-            CanvasScaleAnim.ValueTo = 0.9;
-
-            CanvasOpacityAnim.duration = 300;
-            CanvasOpacityAnim.Value = 1.0;
-            CanvasOpacityAnim.ValueTo = 0.0;
-
-            //reposition background
-            SetBackgroundPosition();
-
-            //stop animation
-            PageCounter.BeginAnimation(StackPanel.OpacityProperty, null);
+            // Kept as a compatibility entry point for settings and extensions.
+            // There is no fade, scale or delayed transition anymore.
+            HideWinLaunch();
         }
 
         private bool AnimationsRunning()
@@ -515,15 +490,10 @@ namespace WinLaunch
                 if (SelectedPage != PreviousSelectedPage)
                 {
                     //selected page changed
-                    ((SolidColorBrush)((Ellipse)PageCounter.Children[PreviousSelectedPage]).Fill).
-                        BeginAnimation(
-                        SolidColorBrush.ColorProperty,
-                        new ColorAnimation(Color.FromArgb(0x77, 0xff, 0xff, 0xff), new Duration(TimeSpan.FromMilliseconds(300))));
-
-                    ((SolidColorBrush)((Ellipse)PageCounter.Children[SelectedPage]).Fill).
-                        BeginAnimation(
-                        SolidColorBrush.ColorProperty,
-                        new ColorAnimation(Color.FromArgb(0xff, 0xff, 0xff, 0xff), new Duration(TimeSpan.FromMilliseconds(300))));
+                    ((Ellipse)PageCounter.Children[PreviousSelectedPage]).Fill =
+                        new SolidColorBrush(Color.FromArgb(0x77, 0xff, 0xff, 0xff));
+                    ((Ellipse)PageCounter.Children[SelectedPage]).Fill =
+                        new SolidColorBrush(Color.FromArgb(0xff, 0xff, 0xff, 0xff));
                 }
             }
 

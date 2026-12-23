@@ -243,10 +243,19 @@
     <Compile Include="Springboard\DrawerBoard.cs" />
     <Compile Include="DrawerDataStore.cs" />
     <Compile Include="Utils\Utils.cs" />
-    <Compile Include="Windows\Welcome.xaml.cs">
-      <DependentUpon>Welcome.xaml</DependentUpon>
-    </Compile>
+    <Page Include="AppleTitleBar.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="ContextMenu.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="ModernControls.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+    <Page Include="ModernDialog.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
@@ -262,6 +271,15 @@
       <DependentUpon>App.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="AppleTitleBar.xaml.cs">
+      <DependentUpon>AppleTitleBar.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="ModernDialog.xaml.cs">
+      <DependentUpon>ModernDialog.xaml</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <Compile Include="TrayIconService.cs" />
     <Compile Include="Utils\GlassUtils.cs" />
     <Compile Include="MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
@@ -292,10 +310,6 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="Windows\EditItem.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-    <Page Include="Windows\Welcome.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
@@ -553,7 +567,7 @@
     <Resource Include="res\Settings\discord.png" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="res\Settings\welcome.png" />
+
   </ItemGroup>
   <ItemGroup>
     <Resource Include="res\context\refresh_white.png" />

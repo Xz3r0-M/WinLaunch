@@ -19,7 +19,6 @@ namespace WinLaunch
     {
         public event PropertyChangedEventHandler PropertyChanged;
 
-        bool FirstLaunch = false;
 
         #region Interop
 
@@ -50,6 +49,7 @@ namespace WinLaunch
 
         private bool StartingItem = false;
         private bool FadingOut = false;
+        private TrayIconService trayIconService;
 
         //workarounds
         private WallpaperUtils WPWatch = null;
@@ -135,6 +135,7 @@ namespace WinLaunch
             }
 
             InitializeComponent();
+            trayIconService = new TrayIconService(this);
 
             CanvasOpacityAnim = new AnimationHelper(0.0, 1.0);
             CanvasScaleAnim = new AnimationHelper(0.4, 1.0);
@@ -188,7 +189,7 @@ namespace WinLaunch
         {
             CrashReporter.Report(e.Exception);
 
-            MessageBox.Show("WinLaunch just crashed!\nplease submit a bug report to winlaunch.official@gmail.com\nerror: " + e.Exception.Message);
+            ModernDialog.Show("WinLaunch just crashed!\nplease submit a bug report to winlaunch.official@gmail.com\nerror: " + e.Exception.Message);
             Environment.Exit(1);
         }
 
@@ -264,7 +265,7 @@ namespace WinLaunch
                 if (!loaded && File.Exists(AppPaths.ItemsPath))
                 {
                     CrashReporter.Report("Item loading failed");
-                    MessageBox.Show("Item loading failed", "WinLaunch Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    ModernDialog.Show("Item loading failed", "WinLaunch Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
 
                 SBM.UpdateIC();
@@ -277,15 +278,19 @@ namespace WinLaunch
             catch (Exception ex)
             {
                 CrashReporter.Report(ex);
-                MessageBox.Show(ex.Message);
+                ModernDialog.Show(ex.Message);
             }
 
-            SBM.IC.LoadIconsInBackground(Dispatcher, () =>
-            {
-                LeftDrawer.Items.LoadIconsInBackground(Dispatcher, () => { });
-                RightDrawer.Items.LoadIconsInBackground(Dispatcher, () => { });
-                TopDrawer.Items.LoadIconsInBackground(Dispatcher, continueWith);
-            });
+            // Start icon extraction in the background, but do not block the first frame
+            // on shell thumbnail/icon work. The item layout is already usable with the
+            // loading image and each collection refreshes itself when its icons arrive.
+            SBM.IC.LoadIconsInBackground(Dispatcher, () => { });
+            LeftDrawer.Items.LoadIconsInBackground(Dispatcher, () => { });
+            RightDrawer.Items.LoadIconsInBackground(Dispatcher, () => { });
+            TopDrawer.Items.LoadIconsInBackground(Dispatcher, () => { });
+
+            // Continue startup as soon as the item model and visual containers exist.
+            continueWith?.Invoke();
         }
 
         private void AddArgumentFiles()
@@ -442,8 +447,9 @@ namespace WinLaunch
                 FolderTitleEditNew.Text = FolderTitleNew.Text;
             }
 
-            //fade page counters out
-            PageCounter.BeginAnimation(StackPanel.OpacityProperty, new DoubleAnimation(0.0, new Duration(new TimeSpan(0, 0, 0, 0, 200))));
+            //Switch immediately; page-counter fades are disabled.
+            PageCounter.BeginAnimation(StackPanel.OpacityProperty, null);
+            PageCounter.Opacity = 0.0;
         }
 
         public void FolderClosed()
@@ -452,8 +458,9 @@ namespace WinLaunch
 
             strokepath.Visibility = Visibility.Collapsed;
 
-            //fade page counters in
-            PageCounter.BeginAnimation(StackPanel.OpacityProperty, new DoubleAnimation(1.0, new Duration(new TimeSpan(0, 0, 0, 0, 200))));
+            //Switch immediately; page-counter fades are disabled.
+            PageCounter.BeginAnimation(StackPanel.OpacityProperty, null);
+            PageCounter.Opacity = 1.0;
         }
 
         private void FolderTitleEdit_KeyDown(object sender, KeyEventArgs e)

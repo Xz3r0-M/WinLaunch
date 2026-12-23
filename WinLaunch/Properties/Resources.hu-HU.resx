@@ -402,11 +402,7 @@
 	</data>
 	<data name="ShowSearchBar" xml:space="preserve">
 		<value>Keresősáv megjelenítése</value>
-	</data>
-	<data name="ShowWelcomeDialog" xml:space="preserve">
-		<value>Üdvözlő párbeszédpanel megjelenítése</value>
-	</data>
-	<data name="SortFolderContentsOnly" xml:space="preserve">
+	</data><data name="SortFolderContentsOnly" xml:space="preserve">
 		<value>Csak a mappák tartalmát rendezze</value>
 	</data>
 	<data name="SortFoldersFirst" xml:space="preserve">

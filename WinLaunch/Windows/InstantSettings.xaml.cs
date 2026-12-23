@@ -12,6 +12,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Collections.ObjectModel;
 
 namespace WinLaunch
 {
@@ -21,6 +22,8 @@ namespace WinLaunch
 
         public Settings settings { get; set; }
         public Theme theme { get; set; }
+        public ObservableCollection<string> IconTextFonts { get; } = new ObservableCollection<string>();
+        public ObservableCollection<double> IconTextSizes { get; } = new ObservableCollection<double> { 10, 11, 12, 13, 14, 15, 16, 18, 20 };
 
         DelayedAction UpdateBackgroundBlurAction = new DelayedAction();
 
@@ -33,6 +36,9 @@ namespace WinLaunch
             DataContext = this;
 
             InitializeComponent();
+            LoadIconTextFontChoices();
+            cbIconTextFontFamily.SelectedValue = settings.IconTextFontFamily;
+            cbIconTextFontSize.SelectedValue = settings.IconTextFontSize;
 
             // Keep slider ranges consistent with the panel's 75% limit.
             LeftDrawerWidthSlider.Maximum = RightDrawerWidthSlider.Maximum = Math.Max(140, mainWindow.ActualWidth * 0.75);
@@ -119,6 +125,12 @@ namespace WinLaunch
         private void CbDeskMode_Checked(object sender, RoutedEventArgs e)
         {
             settings.DeskMode = (bool)cbDeskMode.IsChecked;
+        }
+
+        private void cbTrayIcon_Changed(object sender, RoutedEventArgs e)
+        {
+            if (mainWindow == null || settings == null) return;
+            mainWindow.SetTrayIconEnabled(settings.TrayIconEnabled);
         }
 
         void InstantSettings_Closing(object sender, System.ComponentModel.CancelEventArgs e)
@@ -208,7 +220,7 @@ namespace WinLaunch
         #region Items
         private void btnClearItems_Click(object sender, RoutedEventArgs e)
         {
-            if (MessageBox.Show(TranslationSource.Instance["CantBeUndoneWarning"], TranslationSource.Instance["Warning"], MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+            if (ModernDialog.Show(TranslationSource.Instance["CantBeUndoneWarning"], TranslationSource.Instance["Warning"], MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
             {
                 mainWindow.ClearAllItems();
             }
@@ -221,7 +233,7 @@ namespace WinLaunch
 
         private void CbSortAlphabetically_Checked(object sender, RoutedEventArgs e)
         {
-            if (MessageBox.Show(TranslationSource.Instance["CantBeUndoneWarning"], TranslationSource.Instance["Warning"], MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+            if (ModernDialog.Show(TranslationSource.Instance["CantBeUndoneWarning"], TranslationSource.Instance["Warning"], MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
             {
                 mainWindow.SortItemsAlphabetically();
 
@@ -250,7 +262,7 @@ namespace WinLaunch
 
         private void CbSortFolderContentsOnly_Checked(object sender, RoutedEventArgs e)
         {
-            if (MessageBox.Show(TranslationSource.Instance["CantBeUndoneWarning"], TranslationSource.Instance["Warning"], MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+            if (ModernDialog.Show(TranslationSource.Instance["CantBeUndoneWarning"], TranslationSource.Instance["Warning"], MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
             {
                 mainWindow.SortItemsAlphabetically();
             }
@@ -414,8 +426,36 @@ namespace WinLaunch
 
         private void CbShowIconText_CheckedChange(object sender, RoutedEventArgs e)
         {
-            //update ui
             mainWindow.SBM.UpdateIcons();
+        }
+
+        private void LoadIconTextFontChoices()
+        {
+            IconTextFonts.Clear();
+            foreach (FontFamily family in Fonts.SystemFontFamilies
+                .OrderBy(f => f.Source, StringComparer.CurrentCultureIgnoreCase))
+                IconTextFonts.Add(family.Source);
+
+            if (string.IsNullOrWhiteSpace(settings.IconTextFontFamily) ||
+                !IconTextFonts.Contains(settings.IconTextFontFamily, StringComparer.CurrentCultureIgnoreCase))
+            {
+                settings.IconTextFontFamily = IconTextFonts.Contains("Segoe UI") ? "Segoe UI" : IconTextFonts.FirstOrDefault();
+            }
+
+            if (!IconTextSizes.Contains(settings.IconTextFontSize))
+                settings.IconTextFontSize = 14.0;
+        }
+
+        private void IconTextFontFamily_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (settings != null)
+                mainWindow.SBM.UpdateIcons();
+        }
+
+        private void IconTextFontSize_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (settings != null)
+                mainWindow.SBM.UpdateIcons();
         }
         #endregion
 
@@ -439,7 +479,7 @@ namespace WinLaunch
             if (theme.UseAeroBlur && !mainWindow.AllowsTransparency)
             {
                 //we need to restart to switch
-                if (MessageBox.Show(TranslationSource.Instance["AeroSwitch"], TranslationSource.Instance["EnableAero"], MessageBoxButton.OKCancel, MessageBoxImage.Exclamation) == MessageBoxResult.OK)
+                if (ModernDialog.Show(TranslationSource.Instance["AeroSwitch"], TranslationSource.Instance["EnableAero"], MessageBoxButton.OKCancel, MessageBoxImage.Exclamation) == MessageBoxResult.OK)
                 {
                     //save theme and restart 
                     Theme.SaveTheme(Theme.CurrentTheme);
@@ -515,7 +555,7 @@ namespace WinLaunch
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message);
+                ModernDialog.Show(ex.Message);
             }
 
             theme.UseCustomBackground = false;
@@ -544,11 +584,6 @@ namespace WinLaunch
             MiscUtils.OpenURL("https://bit.ly/winlaunchDiscord");
         }
 
-        private void btnWelcome_Click(object sender, RoutedEventArgs e)
-        {
-            Welcome welcome = new Welcome();
-            welcome.ShowDialog();
-        }
         #endregion
 
         #region Patreon
@@ -582,11 +617,11 @@ namespace WinLaunch
                 {
                     Settings.SaveSettings(settings);
                     ConfigurationBackup.Create(sfd.FileName);
-                    MessageBox.Show(TranslationSource.Instance["BackupCreateSuccess"] + " " + sfd.FileName, TranslationSource.Instance["Success"], MessageBoxButton.OK, MessageBoxImage.Information);
+                    ModernDialog.Show(TranslationSource.Instance["BackupCreateSuccess"] + " " + sfd.FileName, TranslationSource.Instance["Success"], MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(TranslationSource.Instance["BackupCreateError"] + ex.Message, TranslationSource.Instance["Error"], MessageBoxButton.OK, MessageBoxImage.Error);
+                    ModernDialog.Show(TranslationSource.Instance["BackupCreateError"] + ex.Message, TranslationSource.Instance["Error"], MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }
@@ -594,7 +629,7 @@ namespace WinLaunch
         private void btnLoadBackup_Click(object sender, RoutedEventArgs e)
         {
             OpenFileDialog ofd = new OpenFileDialog { Filter = "WinLaunch Backup|*.WLbackup" };
-            if ((bool)ofd.ShowDialog() && MessageBox.Show(TranslationSource.Instance["BackupRestoreInfo"], TranslationSource.Instance["BackupRestore"], MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+            if ((bool)ofd.ShowDialog() && ModernDialog.Show(TranslationSource.Instance["BackupRestoreInfo"], TranslationSource.Instance["BackupRestore"], MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
             {
                 try
                 {
@@ -603,7 +638,7 @@ namespace WinLaunch
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(TranslationSource.Instance["BackupRestoreError"] + " " + ex.Message, TranslationSource.Instance["Error"], MessageBoxButton.OK, MessageBoxImage.Error);
+                    ModernDialog.Show(TranslationSource.Instance["BackupRestoreError"] + " " + ex.Message, TranslationSource.Instance["Error"], MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }

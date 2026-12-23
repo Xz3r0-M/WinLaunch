@@ -21,7 +21,6 @@ using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using WinLaunch.Properties;
-using MessageBox = System.Windows.MessageBox;
 
 namespace WinLaunch
 {
@@ -631,7 +630,7 @@ namespace WinLaunch
             catch (Exception ex)
             {
                 CrashReporter.Report(ex);
-                System.Windows.MessageBox.Show(ex.Message);
+                ModernDialog.Show(ex.Message, TranslationSource.Instance["Error"], MessageBoxButton.OK, MessageBoxImage.Error);
 
                 return null;
             }

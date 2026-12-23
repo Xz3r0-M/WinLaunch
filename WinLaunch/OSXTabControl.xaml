@@ -127,11 +127,7 @@
                                 <Thumb Width="19" Height="19">
                                     <Thumb.Template>
                                         <ControlTemplate TargetType="Thumb">
-                                            <Ellipse Fill="White" Stroke="#B3C1D5">
-                                                <Ellipse.Effect>
-                                                    <DropShadowEffect BlurRadius="4" ShadowDepth="1" Direction="270" Color="#203250" Opacity="0.23" />
-                                                </Ellipse.Effect>
-                                            </Ellipse>
+                                            <Ellipse Fill="White" Stroke="#B3C1D5" />
                                         </ControlTemplate>
                                     </Thumb.Template>
                                 </Thumb>

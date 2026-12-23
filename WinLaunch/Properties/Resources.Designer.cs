@@ -1099,14 +1099,6 @@ namespace WinLaunch.Properties {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Show welcome dialog.
-        /// </summary>
-        internal static string ShowWelcomeDialog {
-            get {
-                return ResourceManager.GetString("ShowWelcomeDialog", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to Sort only the content of folders.

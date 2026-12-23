@@ -561,7 +561,7 @@ namespace WinLaunch
 
             if (DesktopWindow == IntPtr.Zero)
             {
-                MessageBox.Show("failed to locate the desktop!", "Error");
+                ModernDialog.Show("failed to locate the desktop!", "Error");
                 return;
             }
 
@@ -712,6 +712,36 @@ namespace WinLaunch
 
         }
 
+        public void SetTrayIconEnabled(bool enabled)
+        {
+            trayIconService?.SetEnabled(enabled);
+        }
+
+        private void ShowLoadingScreen()
+        {
+            if (StartHidden || Settings.CurrentSettings.DeskMode)
+                return;
+
+            Visibility = Visibility.Visible;
+            MakeFullscreen();
+            IsHidden = false;
+            MainCanvas.Opacity = 0.0;
+            gdLoading.Visibility = Visibility.Visible;
+            bdSearchContainer.Visibility = Visibility.Collapsed;
+        }
+
+        public void ShowFromTray()
+        {
+            if (Settings.CurrentSettings.DeskMode)
+                return;
+
+            RevealWindow();
+            Activate();
+            Topmost = true;
+            Topmost = false;
+            Focus();
+        }
+
         private void RevealWindow()
         {
             this.Visibility = System.Windows.Visibility.Visible;
@@ -782,30 +812,19 @@ namespace WinLaunch
                 if (Settings.CurrentSettings.DeskMode)
                     return;
 
-                //start fade out animation
-                //Animation -> HideWinLaunch -> HideWindow
-                StartFlyOutAnimation();
+                //Hide immediately; no visual transition.
+                HideWinLaunch();
             }
         }
 
         public void ForceFadeOut()
         {
-            //start fade out animation
-            //Animation -> HideWinLaunch -> HideWindow
-            StartFlyOutAnimation();
+            HideWinLaunch();
         }
 
         //should be called after the window is invisible
         public void HideWinLaunch()
         {
-            //TODO: better tutorial
-            //show tutorial when winlaunch closes for the first time
-            if (FirstLaunch)
-            {
-                FirstLaunch = false;
-                MiscUtils.OpenURL("http://WinLaunch.org/howto.php");
-            }
-
             HideToolbar();
 
             HideWindow();

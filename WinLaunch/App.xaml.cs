@@ -55,7 +55,7 @@ namespace WinLaunch
             catch (Exception ex)
             {
                 CrashReporter.Report(ex);
-                MessageBox.Show(ex.Message);
+                ModernDialog.Show(ex.Message);
             }
 
             WinLaunch.MainWindow.StartHidden = Hide;

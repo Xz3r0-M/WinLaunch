@@ -6,6 +6,7 @@
     xmlns:extToolkit="http://schemas.xceed.com/wpf/xaml/toolkit"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:my="clr-namespace:WinLaunch"
+    xmlns:local="clr-namespace:WinLaunch"
     xmlns:sys="clr-namespace:System;assembly=mscorlib"
     Title="{my:Loc Settings}"
     Width="890"
@@ -16,14 +17,15 @@
     TextOptions.TextFormattingMode="Display"
     FontSize="14"
     Foreground="#202734"
-    Background="#F7F8FB"
     FlowDirection="{my:LocFlow}"
     Icon="/WinLaunch;component/res/Settings.png"
+    AllowsTransparency="True"
+    Background="Transparent"
     ResizeMode="CanResize"
     Topmost="True"
     UseLayoutRounding="True"
     WindowStartupLocation="CenterOwner"
-    WindowStyle="SingleBorderWindow">
+    WindowStyle="None">
     <Window.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -31,6 +33,8 @@
                 <ResourceDictionary Source="../ThinScrollBar.xaml" />
                 <ResourceDictionary Source="../OSXTabBar.xaml" />
                 <ResourceDictionary Source="../DiscordButton.xaml" />
+                <ResourceDictionary Source="../ModernControls.xaml" />
+                <ResourceDictionary Source="../ContextMenu.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <SolidColorBrush x:Key="SeperatorBrush" Color="#FFE0E0E0" />
@@ -52,7 +56,10 @@
         </ResourceDictionary>
     </Window.Resources>
 
-    <Grid>
+    <Border Margin="8" Background="#F7F8FB" BorderBrush="#D2D2D7" BorderThickness="1" CornerRadius="16" ClipToBounds="True" local:RoundedClip.Radius="16">
+        <DockPanel>
+            <local:AppleTitleBar x:Name="TitleBar" DockPanel.Dock="Top" />
+            <Grid>
         <TabControl x:Name="Categories" Style="{StaticResource SettingsNavigation}">
             <!--  general  -->
             <TabItem Header="{my:Loc General}" Tag="&#xE713;" Background="#7C899B" Style="{StaticResource SettingsCategory}">
@@ -162,6 +169,17 @@
                                         Margin="0,10"
                                         HorizontalAlignment="Stretch"
                                         Fill="{StaticResource SeperatorBrush}" />
+                                </StackPanel>
+
+                                <StackPanel>
+                                    <CheckBox Style="{StaticResource SettingsSwitch}" x:Name="cbTrayIcon"
+                                        Margin="0,0,0,2"
+                                        Content="系统托盘图标"
+                                        IsChecked="{Binding settings.TrayIconEnabled}"
+                                        Checked="cbTrayIcon_Changed"
+                                        Unchecked="cbTrayIcon_Changed" />
+                                    <TextBlock Foreground="#FF646464" Text="启用后可从系统托盘显示主界面或退出程序。" TextWrapping="WrapWithOverflow" />
+                                    <Rectangle Height="1" Margin="0,10" HorizontalAlignment="Stretch" Fill="{StaticResource SeperatorBrush}" />
                                 </StackPanel>
 
                                 <StackPanel>
@@ -754,6 +772,31 @@
                                                 <ColumnDefinition Width="200" />
                                                 <ColumnDefinition Width="464*" />
                                             </Grid.ColumnDefinitions>
+                                            <TextBlock Width="200" VerticalAlignment="Center" Text="文本字体" />
+                                            <ComboBox x:Name="cbIconTextFontFamily" Grid.Column="1" IsEditable="False"
+                                                ItemsSource="{Binding IconTextFonts}"
+                                                SelectedValuePath="."
+                                                SelectedValue="{Binding settings.IconTextFontFamily, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                SelectionChanged="IconTextFontFamily_SelectionChanged" />
+                                        </Grid>
+                                        <Grid Margin="5">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="200" />
+                                                <ColumnDefinition Width="464*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Width="200" VerticalAlignment="Center" Text="文本字体大小" />
+                                            <ComboBox x:Name="cbIconTextFontSize" Grid.Column="1"
+                                                ItemsSource="{Binding IconTextSizes}"
+                                                SelectedValuePath="."
+                                                SelectedValue="{Binding settings.IconTextFontSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                SelectionChanged="IconTextFontSize_SelectionChanged" />
+                                        </Grid>
+
+                                        <Grid Margin="5">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="200" />
+                                                <ColumnDefinition Width="464*" />
+                                            </Grid.ColumnDefinitions>
 
                                             <TextBlock Width="200" Text="{my:Loc IconText}" />
                                             <extToolkit:ColorPicker x:Name="cpIconTextColor"
@@ -938,18 +981,6 @@
                                         </StackPanel>
                                     </Button>
 
-                                    <Button x:Name="btnWelcome"
-                                        Height="30"
-                                        Margin="10"
-                                        Click="btnWelcome_Click">
-                                        <StackPanel Orientation="Horizontal">
-                                            <Image RenderOptions.BitmapScalingMode="HighQuality" Source="/WinLaunch;component/res/Settings/welcome.png" />
-                                            <TextBlock
-                                                Margin="10,0,5,0"
-                                                VerticalAlignment="Center"
-                                                Text="{my:Loc ShowWelcomeDialog}" />
-                                        </StackPanel>
-                                    </Button>
                                 </WrapPanel>
                             </StackPanel>
                         </GroupBox>
@@ -963,6 +994,7 @@
 
                                 <CheckBox x:Name="cbCheckForUpdatesFrequently"
                                     Margin="0,10,0,0"
+                                    Style="{StaticResource SettingsSwitch}"
                                     Content="{my:Loc CheckForUpdatesFrequently}"
                                     IsChecked="{Binding settings.CheckForUpdatesFrequently}" />
 
@@ -1012,5 +1044,7 @@
                 </ScrollViewer>
             </TabItem>
         </TabControl>
-    </Grid>
+            </Grid>
+        </DockPanel>
+    </Border>
 </Window>

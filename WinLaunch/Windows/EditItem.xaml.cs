@@ -3,7 +3,6 @@ using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
-using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 
 namespace WinLaunch
@@ -14,8 +13,6 @@ namespace WinLaunch
     partial class EditItem : Window
     {
         #region Properties
-
-        private double PreferredPointerOffset = 110;
 
         private SBItem ActiveItem;
         private MainWindow ClientWindow;
@@ -61,116 +58,33 @@ namespace WinLaunch
 
         #endregion item properties backup
 
-        private void PositionWindowAtItem(SBItem Item, MainWindow hWnd)
+        private void PositionWindowAtItem(SBItem item, MainWindow host)
         {
-            //Get local item position
-            Point ItemOnScreen = Item.GetPosition();
-            ItemOnScreen.X += Item.GetOffset().X;
-            ItemOnScreen.X += Item.ContentRef.ActualWidth / 2.0;
-            ItemOnScreen.Y += Item.ContentRef.ActualHeight / 2.0;
+            Point itemCenter = item.GetPosition();
+            itemCenter.X += item.GetOffset().X + item.ContentRef.ActualWidth / 2.0;
+            itemCenter.Y += item.ContentRef.ActualHeight / 2.0;
 
-            double scale = hWnd.CanvasScale.ScaleX;
-            ItemOnScreen.X *= scale;
-            ItemOnScreen.Y *= scale;
+            double scale = host.CanvasScale.ScaleX;
+            itemCenter.X = host.Left + itemCenter.X * scale;
+            itemCenter.Y = host.Top + itemCenter.Y * scale;
 
-            if (hWnd.WindowStyle != System.Windows.WindowStyle.None)
+            int screenIndex = MiscUtils.GetScreenIndexFromPoint(
+                new System.Drawing.Point((int)itemCenter.X, (int)itemCenter.Y));
+            if (screenIndex < 0 || screenIndex >= System.Windows.Forms.Screen.AllScreens.Length)
             {
-                //add window borders
-                //TODO: style independent
-                ItemOnScreen.X += 2.0;
-                ItemOnScreen.Y += 20.0;
-            }
-
-            ItemOnScreen.X += hWnd.Left;
-            ItemOnScreen.Y += hWnd.Top;
-
-            //Initialize pointer
-            SetPointerPosition(PreferredPointerOffset, true);
-
-            System.Drawing.Rectangle s;
-            int screenIndex = MiscUtils.GetScreenIndexFromPoint(new System.Drawing.Point((int)ItemOnScreen.X, (int)ItemOnScreen.Y));
-
-            if (screenIndex == -1)
-            {
-                //center on active screen
-                //center window and hide pointer
-                SetPointerPosition(PreferredPointerOffset, false);
                 MiscUtils.CenterInScreen(this, MiscUtils.GetActiveScreenIndex());
-
                 return;
             }
-            else
-            {
-                //check if we are in bounds
-                System.Drawing.Rectangle sDPI = System.Windows.Forms.Screen.AllScreens[screenIndex].Bounds;
 
-                s = new System.Drawing.Rectangle((int)(sDPI.Left / MiscUtils.GetDPIScale()), (int)(sDPI.Top / MiscUtils.GetDPIScale()), (int)(sDPI.Width / MiscUtils.GetDPIScale()), (int)(sDPI.Height / MiscUtils.GetDPIScale()));
+            System.Drawing.Rectangle bounds = System.Windows.Forms.Screen.AllScreens[screenIndex].Bounds;
+            double dpi = MiscUtils.GetDPIScale();
+            double screenLeft = bounds.Left / dpi;
+            double screenTop = bounds.Top / dpi;
+            double screenRight = bounds.Right / dpi;
+            double screenBottom = bounds.Bottom / dpi;
 
-                if (!s.Contains((int)ItemOnScreen.X, (int)ItemOnScreen.Y))
-                {
-                    //center on active screen
-                    //center window and hide pointer
-                    SetPointerPosition(PreferredPointerOffset, false);
-                    MiscUtils.CenterInScreen(this, MiscUtils.GetActiveScreenIndex());
-
-                    return;
-                }
-
-                //we are visible
-            }
-
-            double XBorder = 59;
-            double YBorder = 12;
-
-            Point FinalPosition = new Point(ItemOnScreen.X - XBorder, ItemOnScreen.Y - YBorder);
-
-            //try to position it at pointer
-            FinalPosition.X -= PreferredPointerOffset;
-
-            if (FinalPosition.X + XBorder < s.Left)
-            {
-                //offscreen left
-                //move pointer instead
-                FinalPosition.X = s.Left - XBorder;
-                SetPointerPosition(ItemOnScreen.X, true);
-            }
-            else if (FinalPosition.X + MainGrid.Width - XBorder > s.Right)
-            {
-                //offscreen right
-                //move pointer instead
-                FinalPosition.X = s.Right - MainGrid.Width + XBorder;
-                double PointerOffset = ItemOnScreen.X - FinalPosition.X - XBorder;
-                SetPointerPosition(PointerOffset, true);
-            }
-
-            //Correct Y
-            if (FinalPosition.Y + MainGrid.Height - YBorder > s.Bottom)
-            {
-                FinalPosition.Y = ItemOnScreen.Y - MainGrid.Height + YBorder;
-                double PointerOffset = ItemOnScreen.X - FinalPosition.X - XBorder;
-                SetPointerPosition(PointerOffset, false, true);
-            }
-
-            //set position
-            this.Left = FinalPosition.X;
-            this.Top = FinalPosition.Y;
-        }
-
-        private void SetPointerPosition(double Xoffset, bool ShowTopPointer = true, bool ShowBottomPointer = false)
-        {
-            if (Xoffset < 20)
-                Xoffset = 20;
-
-            if (Xoffset > 462)
-                Xoffset = 462;
-
-            PointerLeft.Point = new Point(Xoffset - 10.0, PointerLeft.Point.Y);
-            PointerCenter.Point = new Point(Xoffset, (ShowTopPointer ? PointerLeft.Point.Y - 10.0 : PointerLeft.Point.Y));
-            PointerRight.Point = new Point(Xoffset + 10.0, PointerRight.Point.Y);
-
-            PointerRightBottom.Point = new Point(Xoffset + 10.0, PointerRightBottom.Point.Y);
-            PointerCenterBottom.Point = new Point(Xoffset, (ShowBottomPointer ? PointerLeftBottom.Point.Y + 10.0 : PointerLeftBottom.Point.Y));
-            PointerLeftBottom.Point = new Point(Xoffset - 10.0, PointerLeftBottom.Point.Y);
+            Left = Math.Max(screenLeft, Math.Min(itemCenter.X - Width / 2.0, screenRight - Width));
+            Top = Math.Max(screenTop, Math.Min(itemCenter.Y - Height / 2.0, screenBottom - Height));
         }
 
         public EditItem(MainWindow MainWindow, SBItem Item)
@@ -233,7 +147,6 @@ namespace WinLaunch
         private void EditItem_Loaded(object sender, RoutedEventArgs e)
         {
             PositionWindowAtItem(this.ActiveItem, this.ClientWindow);
-            (Resources["WindowOpenAnimation"] as Storyboard).Begin();
         }
 
         private void EditItem_KeyDown(object sender, KeyEventArgs e)
@@ -369,7 +282,7 @@ namespace WinLaunch
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message + " " + ex.InnerException.Message);
+                ModernDialog.Show(ex.Message + " " + ex.InnerException.Message);
             }
         }
 

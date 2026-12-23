@@ -7,9 +7,15 @@
         Title="End-User License Agreement (EULA"
         Width="521"
         Height="370"
+        AllowsTransparency="True"
+        Background="Transparent"
+        WindowStyle="None"
         WindowStartupLocation="CenterScreen"
         mc:Ignorable="d">
-    <Grid Margin="10">
+    <Border Margin="8" Background="#F7F8FB" BorderBrush="#D2D2D7" BorderThickness="1" CornerRadius="16" ClipToBounds="True" local:RoundedClip.Radius="16">
+    <DockPanel>
+        <local:AppleTitleBar x:Name="TitleBar" DockPanel.Dock="Top" />
+    <Grid Margin="12">
         <Grid.RowDefinitions>
             <RowDefinition />
             <RowDefinition Height="60" />
@@ -88,4 +94,6 @@
                     Content="I Decline" />
         </StackPanel>
     </Grid>
+    </DockPanel>
+    </Border>
 </Window>

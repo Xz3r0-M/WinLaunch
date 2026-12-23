@@ -25,7 +25,7 @@ namespace WinLaunch
                 catch (Exception ex)
                 {
                     CrashReporter.Report(ex);
-                    MessageBox.Show(ex.Message);
+                    ModernDialog.Show(ex.Message);
                 }
             }).ContinueWith(t =>
             {
@@ -215,8 +215,9 @@ namespace WinLaunch
 
                     SetBackgroundPosition();
 
-                    //Fade in wallpaper
-                    BGGrid.BeginAnimation(OpacityProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(500)));
+                    //Apply wallpaper immediately; visual fades are disabled.
+                    BGGrid.BeginAnimation(OpacityProperty, null);
+                    BGGrid.Opacity = 1.0;
                 }
                 catch { }
 

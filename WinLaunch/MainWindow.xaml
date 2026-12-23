@@ -25,6 +25,11 @@
                 <ResourceDictionary>
                     <BooleanToVisibilityConverter x:Key="BoolToVis" />
 
+                    <Style x:Key="SearchField" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                        <Setter Property="BorderBrush" Value="Transparent" />
+                        <Setter Property="BorderThickness" Value="0" />
+                    </Style>
+
                     <Style x:Key="DrawerShell" TargetType="Border">
                         <Setter Property="Panel.ZIndex" Value="20" />
                         <Setter Property="Visibility" Value="Collapsed" />
@@ -220,14 +225,15 @@
                                             MaxWidth="{Binding LabelWidth}"
                                             Margin="{Binding TextMargin}"
                                             HorizontalAlignment="Center"
-                                            FontFamily="res/Fonts/SF-Pro-Display-Regular.otf#SF Pro Display"
-                                            FontSize="14"
+                                            FontFamily="{Binding FontFamily}"
+                                            FontSize="{Binding FontSize}"
                                             FontWeight="Normal"
                                             Foreground="{Binding FontColor}"
                                             Opacity="{Binding TextOpacity}"
                                             Text="{Binding Text}"
                                             TextAlignment="Center"
-                                            TextOptions.TextFormattingMode="Ideal"
+                                            TextOptions.TextFormattingMode="Display"
+                                            TextOptions.TextRenderingMode="ClearType"
                                             TextTrimming="CharacterEllipsis"
                                             UseLayoutRounding="True"
                                             Visibility="{Binding TextVisible}">
@@ -242,14 +248,6 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </TextBlock.Style>
-                                            <TextBlock.Effect>
-                                                <DropShadowEffect
-                                                    BlurRadius="4"
-                                                    Direction="270"
-                                                    Opacity="{Binding FontShadowOpacity}"
-                                                    ShadowDepth="1"
-                                                    Color="{Binding FontShadowColor}" />
-                                            </TextBlock.Effect>
                                         </TextBlock>
                                     </Grid>
 
@@ -379,6 +377,7 @@
             HorizontalAlignment="Left"
             VerticalAlignment="Top"
             Background="#01000000"
+            Opacity="0"
             UseLayoutRounding="True">
             <Canvas.RenderTransform>
                 <TransformGroup>
@@ -829,30 +828,35 @@
         </Canvas>
 
         <Grid x:Name="gdLoading"
+            Panel.ZIndex="100"
             HorizontalAlignment="Center"
-            VerticalAlignment="Center">
-            <StackPanel>
-                <Image
-                    Width="400"
-                    RenderOptions.BitmapScalingMode="HighQuality"
-                    Source="res/Logo.bright.png" />
-
-                <TextBlock
-                    HorizontalAlignment="Center"
-                    FontSize="18"
-                    Foreground="White"
-                    Text="{my:Loc Loading}"
-                    Visibility="Visible">
-                    <TextBlock.Effect>
-                        <DropShadowEffect
-                            BlurRadius="2"
-                            Direction="270"
-                            ShadowDepth="1"
-                            Color="Black" />
-                    </TextBlock.Effect>
-                </TextBlock>
-            </StackPanel>
-
+            VerticalAlignment="Center"
+            Visibility="Visible">
+            <Border Padding="24,20"
+                Background="#F7F8FB"
+                BorderBrush="#D2D2D7"
+                BorderThickness="1"
+                CornerRadius="18"
+                ClipToBounds="True"
+                my:RoundedClip.Radius="18">
+                <StackPanel>
+                    <Image
+                        Width="180"
+                        HorizontalAlignment="Center"
+                        RenderOptions.BitmapScalingMode="HighQuality"
+                        Source="res/Logo.png" />
+                    <TextBlock
+                        Margin="0,14,0,0"
+                        HorizontalAlignment="Center"
+                        FontFamily="Segoe UI, Microsoft YaHei UI"
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Foreground="#111827"
+                        Text="{my:Loc Loading}"
+                        TextOptions.TextFormattingMode="Display"
+                        TextOptions.TextRenderingMode="ClearType" />
+                </StackPanel>
+            </Border>
         </Grid>
 
 
@@ -870,14 +874,6 @@
                         <Setter Property="Height" Value="8" />
                         <Setter Property="Margin" Value="4,0,4,0" />
                         <Setter Property="Cursor" Value="Hand" />
-                        <Setter Property="Effect">
-                            <Setter.Value>
-                                <DropShadowEffect
-                                    BlurRadius="2.4"
-                                    Direction="0"
-                                    ShadowDepth="0" />
-                            </Setter.Value>
-                        </Setter>
                     </Style>
                 </StackPanel.Resources>
                 <Ellipse Fill="#88ffffff" />
@@ -1203,6 +1199,7 @@
                         BorderThickness="0"
                         CaretBrush="Transparent"
                         Foreground="White"
+                        Style="{StaticResource SearchField}"
                         PreviewKeyDown="tbSearch_KeyDown"
                         PreviewMouseDown="tbSearch_MouseDown"
                         SelectionBrush="#80ffffff"

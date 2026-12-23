@@ -4,7 +4,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 
 namespace WinLaunch
 {
@@ -57,25 +56,10 @@ namespace WinLaunch
         private void HideToolbar()
         {
             extensionBarVisible = false;
-
-            DoubleAnimation anim = new DoubleAnimation()
-            {
-                To = 0.0,
-                Duration = TimeSpan.FromMilliseconds(200),
-                DecelerationRatio = .4
-            };
-
-            ExtensionsGrid.BeginAnimation(Grid.HeightProperty, anim);
-
-            //animate extensionstoggle
-            DoubleAnimation toggleanim = new DoubleAnimation()
-            {
-                To = 0.0,
-                Duration = TimeSpan.FromMilliseconds(200),
-                DecelerationRatio = .4
-            };
-
-            ExtensionsToggleRotation.BeginAnimation(RotateTransform.AngleProperty, toggleanim);
+            ExtensionsGrid.BeginAnimation(Grid.HeightProperty, null);
+            ExtensionsGrid.Height = 0;
+            ExtensionsToggleRotation.BeginAnimation(RotateTransform.AngleProperty, null);
+            ExtensionsToggleRotation.Angle = 0;
         }
 
         private void ToggleToolbar()
@@ -85,24 +69,10 @@ namespace WinLaunch
             {
                 extensionBarVisible = false;
 
-                DoubleAnimation anim = new DoubleAnimation()
-                {
-                    To = 0.0,
-                    Duration = TimeSpan.FromMilliseconds(200),
-                    DecelerationRatio = .4
-                };
-
-                ExtensionsGrid.BeginAnimation(Grid.HeightProperty, anim);
-
-                //animate extensionstoggle
-                DoubleAnimation toggleanim = new DoubleAnimation()
-                {
-                    To = 0.0,
-                    Duration = TimeSpan.FromMilliseconds(200),
-                    DecelerationRatio = .4
-                };
-
-                ExtensionsToggleRotation.BeginAnimation(RotateTransform.AngleProperty, toggleanim);
+                ExtensionsGrid.BeginAnimation(Grid.HeightProperty, null);
+                ExtensionsGrid.Height = 0;
+                ExtensionsToggleRotation.BeginAnimation(RotateTransform.AngleProperty, null);
+                ExtensionsToggleRotation.Angle = 0;
 
                 PageCounterWrap.Visibility = Visibility.Visible;
             }
@@ -110,24 +80,10 @@ namespace WinLaunch
             {
                 //make visible
                 extensionBarVisible = true;
-                DoubleAnimation anim = new DoubleAnimation()
-                {
-                    To = 130.0,
-                    Duration = TimeSpan.FromMilliseconds(200),
-                    DecelerationRatio = .4
-                };
-
-                ExtensionsGrid.BeginAnimation(Grid.HeightProperty, anim);
-
-                //animate extensionstoggle
-                DoubleAnimation toggleanim = new DoubleAnimation()
-                {
-                    To = 45.0,
-                    Duration = TimeSpan.FromMilliseconds(200),
-                    DecelerationRatio = .4
-                };
-
-                ExtensionsToggleRotation.BeginAnimation(RotateTransform.AngleProperty, toggleanim);
+                ExtensionsGrid.BeginAnimation(Grid.HeightProperty, null);
+                ExtensionsGrid.Height = 130;
+                ExtensionsToggleRotation.BeginAnimation(RotateTransform.AngleProperty, null);
+                ExtensionsToggleRotation.Angle = 45;
 
 
                 //hide page dots 
@@ -139,14 +95,8 @@ namespace WinLaunch
         {
             Grid grid = sender as Grid;
 
-            DoubleAnimation anim = new DoubleAnimation()
-            {
-                To = 1.0,
-                Duration = TimeSpan.FromMilliseconds(100),
-                DecelerationRatio = .4
-            };
-
-            grid.BeginAnimation(Grid.OpacityProperty, anim);
+            grid.BeginAnimation(Grid.OpacityProperty, null);
+            grid.Opacity = 1.0;
 
             e.Handled = true;
         }
@@ -155,14 +105,8 @@ namespace WinLaunch
         {
             Grid grid = sender as Grid;
 
-            DoubleAnimation anim = new DoubleAnimation()
-            {
-                To = 0.0,
-                Duration = TimeSpan.FromMilliseconds(200),
-                DecelerationRatio = .4
-            };
-
-            grid.BeginAnimation(Grid.OpacityProperty, anim);
+            grid.BeginAnimation(Grid.OpacityProperty, null);
+            grid.Opacity = 0.0;
 
             e.Handled = true;
         }

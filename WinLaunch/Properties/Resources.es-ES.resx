@@ -402,11 +402,7 @@
 	</data>
   <data name="ShowSearchBar" xml:space="preserve">
 		<value>Mostrar barra de búsqueda</value>
-	</data>
-  <data name="ShowWelcomeDialog" xml:space="preserve">
-		<value>Diálogo de Bienvenida</value>
-	</data>
-  <data name="SortFolderContentsOnly" xml:space="preserve">
+	</data><data name="SortFolderContentsOnly" xml:space="preserve">
 		<value>Ordenar solo el contenido de las carpetas</value>
 	</data>
   <data name="SortFoldersFirst" xml:space="preserve">

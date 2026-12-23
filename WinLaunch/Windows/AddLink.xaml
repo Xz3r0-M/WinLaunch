@@ -12,12 +12,15 @@
     Height="146.746"
     FlowDirection="{my:LocFlow}"
     Icon="/WinLaunch;component/res/add_dark.png"
+    AllowsTransparency="True"
+    Background="Transparent"
     ResizeMode="NoResize"
+    WindowStyle="None"
     WindowStartupLocation="CenterOwner"
     mc:Ignorable="d">
-    <Window.Background>
-        <SolidColorBrush Color="{DynamicResource {x:Static SystemColors.ControlColorKey}}" />
-    </Window.Background>
+    <Border Margin="8" Background="#F7F8FB" BorderBrush="#D2D2D7" BorderThickness="1" CornerRadius="16" ClipToBounds="True" local:RoundedClip.Radius="16">
+    <DockPanel>
+        <local:AppleTitleBar x:Name="TitleBar" DockPanel.Dock="Top" />
     <Grid>
         <StackPanel Margin="10">
             <TextBlock
@@ -63,4 +66,6 @@
                 Content="{my:Loc Cancel}" />
         </StackPanel>
     </Grid>
+    </DockPanel>
+    </Border>
 </Window>

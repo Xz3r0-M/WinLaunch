@@ -89,7 +89,7 @@ namespace WinLaunch
                 if (latest <= current)
                 {
                     if (manual)
-                        MessageBox.Show(owner, TranslationSource.Instance["LatestVersion"], "WinLaunch", MessageBoxButton.OK, MessageBoxImage.Information);
+                        ModernDialog.Show(owner, TranslationSource.Instance["LatestVersion"], "WinLaunch", MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
 
@@ -98,7 +98,7 @@ namespace WinLaunch
 
                 lastPrompt = latest;
                 string message = TranslationSource.Instance["UpdateAvailableInfo"] + "\n\nVersion " + latest;
-                if (MessageBox.Show(owner, message, TranslationSource.Instance["UpdateAvailable"], MessageBoxButton.YesNo,
+                if (ModernDialog.Show(owner, message, TranslationSource.Instance["UpdateAvailable"], MessageBoxButton.YesNo,
                     MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
                 {
                     Process.Start(new ProcessStartInfo(releasePage.AbsoluteUri) { UseShellExecute = true });
@@ -108,7 +108,7 @@ namespace WinLaunch
             {
                 Debug.WriteLine(ex);
                 if (manual)
-                    MessageBox.Show(owner, TranslationSource.Instance["UpdateError"], "WinLaunch", MessageBoxButton.OK, MessageBoxImage.Error);
+                    ModernDialog.Show(owner, TranslationSource.Instance["UpdateError"], "WinLaunch", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             finally
             {

@@ -265,7 +265,7 @@ namespace WinLaunch
                 catch (Exception ex)
                 {
                     CrashReporter.Report(ex);
-                    MessageBox.Show("Could not load items" + ex.Message, "Winlaunch Error");
+                    ModernDialog.Show("Could not load items" + ex.Message, "Winlaunch Error");
                 }
             }).ContinueWith(t =>
             {

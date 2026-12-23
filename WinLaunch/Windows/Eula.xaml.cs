@@ -103,6 +103,7 @@ namespace WinLaunch
         public Eula(bool showButtons = true)
         {
             InitializeComponent();
+            TitleBar.SetCloseEnabled(false);
 
             if (!showButtons)
             {

@@ -297,7 +297,7 @@ namespace WinLaunch
             {
                 if (Item.IsFolder)
                 {
-                    if (MessageBox.Show(TranslationSource.Instance["RemoveFolder"] + "\n \"" + Item.Name + "\" ", TranslationSource.Instance["Warning"], MessageBoxButton.YesNo) == MessageBoxResult.No)
+                    if (ModernDialog.Show(TranslationSource.Instance["RemoveFolder"] + "\n \"" + Item.Name + "\" ", TranslationSource.Instance["Warning"], MessageBoxButton.YesNo) == MessageBoxResult.No)
                     {
                         RemoveItemPending = false;
                         return;
@@ -305,7 +305,7 @@ namespace WinLaunch
                 }
                 else
                 {
-                    if (MessageBox.Show(TranslationSource.Instance["RemoveItem"] + "\n \"" + Item.Name + "\" ", TranslationSource.Instance["Warning"], MessageBoxButton.YesNo) == MessageBoxResult.No)
+                    if (ModernDialog.Show(TranslationSource.Instance["RemoveItem"] + "\n \"" + Item.Name + "\" ", TranslationSource.Instance["Warning"], MessageBoxButton.YesNo) == MessageBoxResult.No)
                     {
                         RemoveItemPending = false;
                         return;

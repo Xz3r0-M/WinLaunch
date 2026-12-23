@@ -466,7 +466,13 @@ namespace WinLaunch
 
                 if (SBItem.TextSize != 0 && ShowText)
                 {
-                    this.FontSize = (double)14 * SBItem.TextSize;
+                    this.FontSize = Settings.CurrentSettings.IconTextFontSize > 0
+                        ? Settings.CurrentSettings.IconTextFontSize
+                        : 14.0;
+                    string fontName = string.IsNullOrWhiteSpace(Settings.CurrentSettings.IconTextFontFamily)
+                        ? "Segoe UI"
+                        : Settings.CurrentSettings.IconTextFontFamily;
+                    this.FontFamily = new FontFamily(fontName);
                     this.Text = Name;
                     this.FontColor = new SolidColorBrush(Theme.CurrentTheme.IconTextColor);
                     this.FontShadowColor = Theme.CurrentTheme.IconTextShadowColor;
@@ -485,6 +491,8 @@ namespace WinLaunch
                 //only even numbers are displayed sharp ?!
                 double effectiveIconSize = EffectiveIconSize;
                 if (double.IsNaN(IconSizeOverride)) LabelWidth = 150;
+                // Keep the icon and label origins on device pixels. Fractional
+                // transforms make WPF rasterize otherwise crisp glyphs softly.
                 this.IconWidth = MathHelper.ToEven(70.0 * effectiveIconSize);
                 this.IconHeight = MathHelper.ToEven(this.IconWidth + 10.0);
                 this.MiniatureWidth = MathHelper.ToEven(58.0 * effectiveIconSize);
@@ -499,7 +507,7 @@ namespace WinLaunch
             catch (Exception ex)
             {
                 CrashReporter.Report(ex);
-                MessageBox.Show(ex.Message);
+                ModernDialog.Show(ex.Message);
             }
         }
 
@@ -611,12 +619,6 @@ namespace WinLaunch
                 miniature.Source = CurrentItem.Icon;
                 miniature.Width = 28;
                 frame.Children.Add(miniature);
-
-                DropShadowEffect dse = new DropShadowEffect();
-                dse.BlurRadius = 2;
-                dse.ShadowDepth = 1;
-                dse.Direction = 270;
-                frame.Effect = dse;
 
                 IconWrap.Children.Add(frame);
             }

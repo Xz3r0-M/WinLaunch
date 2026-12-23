@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Windows;
 using System.Windows.Input;
 using System.Xml;
 using System.Xml.Serialization;
@@ -37,12 +38,15 @@ namespace WinLaunch
         #endregion
 
         public double IconSize { get; set; }
+        public string IconTextFontFamily { get; set; }
+        public double IconTextFontSize { get; set; }
         public bool ShowItemIconText { get; set; }
         public bool ShowFolderIconText { get; set; }
 
         public bool ExtensionIconVisible { get; set; }
         public bool SearchBarVisible { get; set; }
         public bool PageIndicatorsVisible { get; set; }
+        public bool TrayIconEnabled { get; set; }
 
         #region Edge drawers
         public bool DrawersEnabled { get; set; }
@@ -177,12 +181,15 @@ namespace WinLaunch
             DeleteDesktopLinksAfterAdding = false;
 
             IconSize = 1.4;
+            IconTextFontFamily = "Segoe UI";
+            IconTextFontSize = 14.0;
             ShowItemIconText = true;
             ShowFolderIconText = true;
 
             ExtensionIconVisible = true;
             SearchBarVisible = true;
             PageIndicatorsVisible = true;
+            TrayIconEnabled = false;
 
             //edge drawers
             DrawersEnabled = true;
@@ -299,7 +306,7 @@ namespace WinLaunch
             }
             catch (Exception e)
             {
-                System.Windows.MessageBox.Show(e.Message);
+                ModernDialog.Show(e.Message, TranslationSource.Instance["Error"], MessageBoxButton.OK, MessageBoxImage.Error);
             }
             return false;
         }

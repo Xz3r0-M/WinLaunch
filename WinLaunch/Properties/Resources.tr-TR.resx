@@ -461,11 +461,7 @@
   </data>
   <data name="ShowSearchBar" xml:space="preserve">
     <value>Arama çubuğunu göster</value>
-  </data>
-  <data name="ShowWelcomeDialog" xml:space="preserve">
-    <value>Karşılama iletişim kutusunu göster</value>
-  </data>
-  <data name="SortFolderContentsOnly" xml:space="preserve">
+  </data><data name="SortFolderContentsOnly" xml:space="preserve">
     <value>Yalnızca klasörlerin içeriğini sırala</value>
   </data>
   <data name="SortFoldersFirst" xml:space="preserve">
