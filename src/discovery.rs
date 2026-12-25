@@ -35,6 +35,7 @@ pub struct Shortcut {
     pub working_directory: Option<PathBuf>,
     pub icon_path: Option<PathBuf>,
     pub icon_index: i32,
+    pub created: Option<std::time::SystemTime>,
 }
 
 fn start_menu_roots() -> io::Result<Vec<PathBuf>> {
@@ -93,8 +94,9 @@ fn scan(roots: &[PathBuf]) -> io::Result<Vec<Shortcut>> {
                 pending.push((path, depth + 1));
             } else if meta.is_file()
                 && is_shortcut(&path)
-                && let Ok(item) = read_shortcut(&path, &mut text)
+                && let Ok(mut item) = read_shortcut(&path, &mut text)
             {
+                item.created = meta.created().ok();
                 found.push(item);
             }
         }
@@ -173,6 +175,7 @@ fn read_shortcut(path: &Path, buf: &mut [u16]) -> io::Result<Shortcut> {
         (args, cwd, icon, index)
     };
     Ok(Shortcut {
+        created: None,
         path: path.to_owned(),
         name: path
             .file_stem()

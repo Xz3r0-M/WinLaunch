@@ -55,6 +55,41 @@ impl Drop for Selection {
     }
 }
 
+// Blur the actual alpha silhouette once on the icon worker. Composite black
+// behind straight RGBA, keeping opaque pixels and transparent corners intact.
+fn add_shadow(pixels: &mut [u8]) {
+    let n = SIDE as usize;
+    let mut horizontal = [0u16; SIDE as usize * SIDE as usize];
+    for y in 0..n {
+        for x in 0..n {
+            let mut sum = 0;
+            for sx in x.saturating_sub(2)..=(x + 2).min(n - 1) {
+                sum += pixels[(y * n + sx) * 4 + 3] as u16;
+            }
+            horizontal[y * n + x] = sum;
+        }
+    }
+    for y in 0..n {
+        for x in 0..n {
+            let i = 4 * (y * n + x);
+            let a = pixels[i + 3] as u32;
+            if a == 255 {
+                continue;
+            }
+            let sum: u32 = (y.saturating_sub(4)..=y)
+                .map(|sy| horizontal[sy * n + x] as u32)
+                .sum();
+            let alpha = a + (255 - a) * sum / (255 * 25 * 3);
+            if let Some(divisor) = std::num::NonZeroU32::new(alpha) {
+                for channel in &mut pixels[i..i + 3] {
+                    *channel = (*channel as u32 * a / divisor) as u8;
+                }
+                pixels[i + 3] = alpha as u8;
+            }
+        }
+    }
+}
+
 pub(super) fn extract(path: &Path) -> Option<Bitmap> {
     if crate::discovery::is_shortcut(path) {
         return crate::discovery::with_link(path, |item| {
@@ -131,6 +166,7 @@ fn from_resource(path: &Path, index: i32) -> Option<Bitmap> {
         if !straight_rgba(&mut dark, &light) {
             return None;
         }
+        add_shadow(&mut dark);
         Bitmap::from_rgba(SIDE as u32, SIDE as u32, dark)
     }
 }
@@ -161,6 +197,18 @@ fn straight_rgba(dark: &mut [u8], light: &[u8]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn shadow_is_offset_and_respects_transparency() {
+        let mut data = vec![0; super::LEN];
+        let row = super::SIDE as usize * 4;
+        let pos = row * 8 + 24;
+        data[pos..pos + 4].copy_from_slice(&[11, 99, 33, 255]);
+        super::add_shadow(&mut data);
+        assert_eq!(&data[pos..pos + 4], &[11, 99, 33, 255]);
+        assert!(data[pos + row * 2 + 3] > 0);
+        assert_eq!(data[pos - row + 3], 0);
+        assert_eq!(data[3], 0);
+    }
     #[test]
     fn converts_mask_and_partial_alpha() {
         let mut dark = [0, 0, 0, 0, 12, 34, 56, 0, 0, 64, 128, 128];

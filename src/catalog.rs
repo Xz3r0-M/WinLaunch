@@ -17,12 +17,16 @@ pub struct Catalog {
     pub focus: bool,
     pub icons: Icons,
     items: Vec<Shortcut>,
+    pub pressed: Option<Vec<PathBuf>>,
+    carried: Option<usize>,
     folded: Vec<String>,
     added: HashSet<PathBuf>,
     selected: HashSet<PathBuf>,
     query: String,
     applied: String,
     filter: Filter,
+    by_date: bool,
+    descending: bool,
     dirty: bool,
     visible: Vec<usize>,
 }
@@ -42,12 +46,40 @@ impl Catalog {
         self.sync(entries);
     }
     pub fn sync(&mut self, entries: &[Entry]) {
-        self.added = entries.iter().map(|e| e.path.clone()).collect();
+        self.added = entries
+            .iter()
+            .flat_map(Entry::apps)
+            .map(|e| e.path.clone())
+            .collect();
         self.selected
             .retain(|p| !self.added.contains(p) && self.items.iter().any(|s| s.path == *p));
         self.dirty = true;
     }
+    // Drawing is independent of the virtual list row: that row disappears
+    // during retraction and must not own the drag or its icon.
+    pub fn floating(&self, ui: &mut Ui<'_>, count: usize) {
+        let Some(item) = self.carried.and_then(|i| self.items.get(i)) else {
+            return;
+        };
+        crate::ghost(
+            ui,
+            |ui| {
+                if let Some(bitmap) = self.icons.get(&item.path) {
+                    ui.image(bitmap).size(40, 40);
+                } else {
+                    ui.icon(IconName::File).size(32);
+                }
+            },
+            |ui| {
+                ui.text(tile_caption(&item.name).as_ref());
+                if count > 1 {
+                    ui.text(format_args!("共 {count} 项"));
+                }
+            },
+        );
+    }
     pub fn close(&mut self) {
+        self.pressed = None;
         self.open = false;
         self.focus = false;
         self.selected.clear();
@@ -81,6 +113,26 @@ impl Catalog {
                     })
                 .then_some(i)
             }));
+        self.visible.sort_unstable_by(|&a, &b| {
+            let (left, right) = (&self.items[a], &self.items[b]);
+            let names = self.folded[a].cmp(&self.folded[b]);
+            let primary = if self.by_date {
+                match (left.created, right.created) {
+                    (Some(x), Some(y)) => x.cmp(&y),
+                    (None, Some(_)) => return std::cmp::Ordering::Greater,
+                    (Some(_), None) => return std::cmp::Ordering::Less,
+                    (None, None) => std::cmp::Ordering::Equal,
+                }
+            } else {
+                names
+            };
+            let order = if self.descending {
+                primary.reverse()
+            } else {
+                primary
+            };
+            order.then(names).then_with(|| left.path.cmp(&right.path))
+        });
         true
     }
     fn chosen(&self) -> Vec<PathBuf> {
@@ -115,6 +167,32 @@ impl Catalog {
                         ui.focus(&input);
                     }
                     submit = input.submitted();
+                    let mode = ui
+                        .button(if self.by_date {
+                            "创建时间"
+                        } else {
+                            "按名称"
+                        })
+                        .small()
+                        .response();
+                    ui.tooltip(&mode, "切换名称 / 快捷方式创建时间（非安装时间）");
+                    if mode.clicked() {
+                        self.by_date = !self.by_date;
+                        self.descending = self.by_date;
+                        self.dirty = true;
+                        ui.request_repaint();
+                    }
+                    let direction = match (self.by_date, self.descending) {
+                        (true, true) => "最新优先",
+                        (true, false) => "最早优先",
+                        (false, true) => "降序 ↓",
+                        (false, false) => "升序 ↑",
+                    };
+                    if ui.button(direction).small().clicked() {
+                        self.descending = !self.descending;
+                        self.dirty = true;
+                        ui.request_repaint();
+                    }
                     for (label, kind) in [
                         ("全部", Filter::All),
                         ("未添加", Filter::Available),
@@ -140,6 +218,10 @@ impl Catalog {
                 });
                 let reset = self.filter_items();
                 let mut displayed = Vec::new();
+                // Collect row interaction locally. The virtual list borrows the catalog
+                // while rendering, but a continuing drag belongs to the entire window.
+                let mut pressed = None;
+                let mut carried = None;
                 if self.visible.is_empty() {
                     ui.column().fill().center().children(|ui| {
                         ui.text(if scanning {
@@ -163,7 +245,6 @@ impl Catalog {
                                     let item = &self.items[idx];
                                     let added = self.added.contains(&item.path);
                                     let checked = self.selected.contains(&item.path);
-                                    let t = ui.theme();
                                     let active = ui.key(&item.path, |ui| {
                                         let (button, card) = ui
                                             .column()
@@ -171,13 +252,6 @@ impl Catalog {
                                             .w_fill()
                                             .center()
                                             .gap(3)
-                                            .rounded_md()
-                                            .bg_surface()
-                                            .border(
-                                                if checked { 2 } else { 1 },
-                                                if checked { t.accent } else { t.border },
-                                            )
-                                            .hover(|s| s.border(1, t.accent))
                                             .disabled(locked || added)
                                             .children_with_response(|ui| {
                                                 if let Some(bitmap) = self.icons.get(&item.path) {
@@ -192,21 +266,26 @@ impl Catalog {
                                                 } else {
                                                     ""
                                                 };
-                                                ui.button(format_args!(
-                                                    "{}{}",
-                                                    marker,
-                                                    tile_caption(&item.name)
-                                                ))
-                                                .aria_label(&item.name)
-                                                .small()
-                                                .ghost()
-                                                .w_fill()
-                                                .response()
+                                                crate::caption(
+                                                    ui,
+                                                    &item.name,
+                                                    &format!(
+                                                        "{marker}{}",
+                                                        tile_caption(&item.name)
+                                                    ),
+                                                    checked,
+                                                )
                                             });
-                                        ui.tooltip(
-                                            &card,
-                                            format_args!("{} · {}", item.name, item.path.display()),
-                                        );
+                                        if !ui.is_dragging() {
+                                            ui.tooltip(
+                                                &card,
+                                                format_args!(
+                                                    "{} · {}",
+                                                    item.name,
+                                                    item.path.display()
+                                                ),
+                                            );
+                                        }
                                         if !locked && !added {
                                             let payload = || {
                                                 if checked {
@@ -215,20 +294,19 @@ impl Catalog {
                                                     vec![item.path.clone()]
                                                 }
                                             };
+                                            // Keep the pressed tile even if the very next sample is outside.
+
                                             if ui.drag_source(&card, payload)
                                                 || ui.drag_source(&button, payload)
                                             {
-                                                ui.drag_preview(|ui| {
-                                                    ui.button(format_args!(
-                                                        "添加 {} 项",
-                                                        if checked {
-                                                            self.selected.len()
-                                                        } else {
-                                                            1
-                                                        }
-                                                    ))
-                                                    .primary();
-                                                });
+                                                carried = Some(idx);
+                                            } else if ui.input().pressed
+                                                && ui.pointer().is_some_and(|(x, y)| {
+                                                    card.rect().contains(x, y)
+                                                })
+                                            {
+                                                pressed = Some(payload());
+                                                carried = Some(idx);
                                             }
                                         }
                                         card.clicked() || button.clicked()
@@ -245,6 +323,12 @@ impl Catalog {
                     if reset {
                         ui.scroll_to_row(&list, 0);
                     }
+                }
+                if let Some(index) = carried {
+                    self.carried = Some(index);
+                }
+                if let Some(paths) = pressed {
+                    self.pressed = Some(paths);
                 }
                 self.icons.request(
                     displayed
@@ -322,7 +406,35 @@ mod tests {
             working_directory: None,
             icon_path: None,
             icon_index: 0,
+            created: None,
         }
+    }
+    #[test]
+    fn sorting_preserves_selection_and_puts_unknown_dates_last() {
+        use std::time::{Duration, UNIX_EPOCH};
+        let mut c = Catalog::default();
+        let mut a = item("Alpha");
+        let mut z = item("zulu");
+        a.created = Some(UNIX_EPOCH);
+        z.created = Some(UNIX_EPOCH + Duration::from_secs(3));
+        c.replace(vec![z.clone(), item("Beta"), a], &[]);
+        c.selected.insert(z.path.clone());
+        for (date, rev, expected) in [
+            (false, false, [2, 1, 0]),
+            (false, true, [0, 1, 2]),
+            (true, true, [0, 2, 1]),
+            (true, false, [2, 0, 1]),
+        ] {
+            c.by_date = date;
+            c.descending = rev;
+            c.dirty = true;
+            c.filter_items();
+            assert_eq!(c.visible, expected);
+        }
+        c.query = "ALPH".into();
+        c.filter_items();
+        assert_eq!(c.visible, [2]);
+        assert_eq!(c.chosen(), [z.path]);
     }
     #[test]
     fn selection_survives_filter_and_refresh_but_not_removal_or_import() {

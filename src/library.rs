@@ -1,4 +1,5 @@
 //! Local, versioned list. Paths are UTF-16 code units so even non-Unicode Windows names round-trip.
+use crate::folders::{Item, valid_name};
 use std::{
     ffi::OsString,
     fs::{self, File},
@@ -59,7 +60,12 @@ fn invalid() -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, "应用列表格式有误，未覆盖原文件")
 }
 
-pub fn load(path: &Path) -> io::Result<Option<Vec<PathBuf>>> {
+use crate::placement::Layout;
+#[cfg(test)]
+pub fn load_items(path: &Path) -> io::Result<Option<Vec<Item>>> {
+    Ok(load_layout(path)?.map(|(items, _)| items))
+}
+pub fn load_layout(path: &Path) -> io::Result<Option<(Vec<Item>, Layout)>> {
     use std::io::Read;
     let file = match File::open(path) {
         Ok(f) => f,
@@ -71,44 +77,170 @@ pub fn load(path: &Path) -> io::Result<Option<Vec<PathBuf>>> {
     if bytes.len() as u64 > MAX_BYTES {
         return Err(invalid());
     }
-    let mut rest = bytes.strip_prefix(MAGIC).ok_or_else(invalid)?;
-    let mut list = Vec::new();
-    while !rest.is_empty() {
-        let (size, tail) = rest.split_at_checked(2).ok_or_else(invalid)?;
-        let n = u16::from_le_bytes([size[0], size[1]]) as usize;
-        let (raw, next) = tail.split_at_checked(n * 2).ok_or_else(invalid)?;
-        let wide: Vec<_> = raw
-            .as_chunks::<2>()
-            .0
-            .iter()
-            .map(|p| u16::from_le_bytes([p[0], p[1]]))
-            .collect();
-        let item = PathBuf::from(OsString::from_wide(&wide));
-        if wide.contains(&0) || !storable(&item) {
-            return Err(invalid());
-        }
-        list.push(item);
-        rest = next;
-    }
-    Ok(Some(list))
+    unpack(&bytes).map(Some)
 }
 
-pub fn save(path: &Path, items: &[PathBuf]) -> io::Result<()> {
-    let mut data = MAGIC.to_vec();
-    for item in items {
-        let units: Vec<_> = item.as_os_str().encode_wide().collect();
-        if !storable(item) || units.contains(&0) {
-            return Err(invalid());
-        }
-        let size = u16::try_from(units.len()).map_err(|_| invalid())?;
-        data.extend(size.to_le_bytes());
-        for unit in units {
-            data.extend(unit.to_le_bytes());
-        }
-        if data.len() as u64 > MAX_BYTES {
-            return Err(io::Error::other("应用列表过大"));
+// WLR1: path records. WLR2: tagged app (0 + path) or folder (1 + name + u32 count
+// + path records). Both use length-prefixed UTF-16 and a bounded, atomic write.
+const GROUPED: &[u8] = b"WLR2";
+fn take<'a>(rest: &mut &'a [u8], n: usize) -> io::Result<&'a [u8]> {
+    let (value, next) = rest.split_at_checked(n).ok_or_else(invalid)?;
+    *rest = next;
+    Ok(value)
+}
+fn read_text(rest: &mut &[u8]) -> io::Result<OsString> {
+    let len = take(rest, 2)?;
+    let units = u16::from_le_bytes([len[0], len[1]]) as usize;
+    let wide: Vec<_> = take(rest, units * 2)?
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|p| u16::from_le_bytes(*p))
+        .collect();
+    if wide.is_empty() || wide.contains(&0) {
+        return Err(invalid());
+    }
+    Ok(OsString::from_wide(&wide))
+}
+fn read_app(rest: &mut &[u8]) -> io::Result<PathBuf> {
+    let path = PathBuf::from(read_text(rest)?);
+    if !storable(&path) {
+        return Err(invalid());
+    }
+    Ok(path)
+}
+fn decode(bytes: &[u8]) -> io::Result<Vec<Item>> {
+    let grouped = bytes.starts_with(GROUPED);
+    let mut rest = bytes
+        .strip_prefix(if grouped { GROUPED } else { MAGIC })
+        .ok_or_else(invalid)?;
+    let mut list = Vec::new();
+    while !rest.is_empty() {
+        let tag = if grouped { take(&mut rest, 1)?[0] } else { 0 };
+        match tag {
+            0 => list.push(Item::App(read_app(&mut rest)?)),
+            1 => {
+                let name = read_text(&mut rest)?.into_string().map_err(|_| invalid())?;
+                let count =
+                    u32::from_le_bytes(take(&mut rest, 4)?.try_into().map_err(|_| invalid())?)
+                        as usize;
+                if !valid_name(&name) || count < 2 || count > rest.len() / 4 {
+                    return Err(invalid());
+                }
+                let mut members = Vec::new();
+                for _ in 0..count {
+                    members.push(read_app(&mut rest)?);
+                }
+                list.push(Item::Folder { name, members });
+            }
+            _ => return Err(invalid()),
         }
     }
+    Ok(list)
+}
+fn put(data: &mut Vec<u8>, text: &std::ffi::OsStr) -> io::Result<()> {
+    let units: Vec<_> = text.encode_wide().collect();
+    if units.is_empty() || units.contains(&0) {
+        return Err(invalid());
+    }
+    let size = u16::try_from(units.len()).map_err(|_| invalid())?;
+    data.extend(size.to_le_bytes());
+    for unit in units {
+        data.extend(unit.to_le_bytes());
+    }
+    if data.len() as u64 > MAX_BYTES {
+        return Err(io::Error::other("应用列表过大"));
+    }
+    Ok(())
+}
+fn encode(items: &[Item]) -> io::Result<Vec<u8>> {
+    let grouped = items.iter().any(|item| matches!(item, Item::Folder { .. }));
+    let mut data = if grouped { GROUPED } else { MAGIC }.to_vec();
+    for item in items {
+        match item {
+            Item::App(_) => {
+                if grouped {
+                    data.push(0)
+                }
+            }
+            Item::Folder { name, members } => {
+                if !valid_name(name) || members.len() < 2 {
+                    return Err(invalid());
+                }
+                data.push(1);
+                put(&mut data, name.as_ref())?;
+                data.extend(
+                    u32::try_from(members.len())
+                        .map_err(|_| invalid())?
+                        .to_le_bytes(),
+                );
+            }
+        }
+        for p in item.paths() {
+            if !storable(p) {
+                return Err(invalid());
+            }
+            put(&mut data, p.as_os_str())?;
+        }
+    }
+    Ok(data)
+}
+
+#[cfg(test)]
+pub fn load(path: &Path) -> io::Result<Option<Vec<PathBuf>>> {
+    Ok(load_items(path)?.map(|v| v.iter().flat_map(Item::paths).cloned().collect()))
+}
+#[cfg(test)]
+fn save(path: &Path, paths: &[PathBuf]) -> io::Result<()> {
+    save_items(
+        path,
+        &paths.iter().cloned().map(Item::App).collect::<Vec<_>>(),
+    )
+}
+
+// WLR3 wraps an intact WLR1/2 stream with strictly increasing manual cell indices.
+fn unpack(bytes: &[u8]) -> io::Result<(Vec<Item>, Layout)> {
+    let Some(mut rest) = bytes.strip_prefix(b"WLR3") else {
+        return Ok((decode(bytes)?, Layout::default()));
+    };
+    let n = u32::from_le_bytes(take(&mut rest, 4)?.try_into().map_err(|_| invalid())?) as usize;
+    if n > rest.len() / 4 {
+        return Err(invalid());
+    }
+    let positions = take(&mut rest, n * 4)?
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .map(|p| u32::from_le_bytes(*p) as usize)
+        .collect();
+    let items = decode(rest)?;
+    let layout = Layout(Some(positions));
+    layout.check(items.len())?;
+    Ok((items, layout))
+}
+fn pack(items: &[Item], layout: &Layout) -> io::Result<Vec<u8>> {
+    layout.check(items.len())?;
+    let body = encode(items)?;
+    let Some(pos) = &layout.0 else {
+        return Ok(body);
+    };
+    if body.len() + 8 + pos.len() * 4 > MAX_BYTES as usize {
+        return Err(invalid());
+    }
+    let mut data = b"WLR3".to_vec();
+    data.extend((pos.len() as u32).to_le_bytes());
+    for i in pos {
+        data.extend((*i as u32).to_le_bytes());
+    }
+    data.extend(body);
+    Ok(data)
+}
+#[cfg(test)]
+pub fn save_items(path: &Path, items: &[Item]) -> io::Result<()> {
+    save_layout(path, items, &Layout::default())
+}
+pub fn save_layout(path: &Path, items: &[Item], layout: &Layout) -> io::Result<()> {
+    let data = pack(items, layout)?;
     fs::create_dir_all(path.parent().ok_or_else(invalid)?)?;
     let tmp = path.with_extension(format!("{}.tmp", std::process::id()));
     let mut file = File::options().write(true).create_new(true).open(&tmp)?;
@@ -152,6 +284,37 @@ pub fn add(items: &mut Vec<PathBuf>, path: PathBuf) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn sparse_codec_preserves_holes_and_rejects_duplicates() {
+        let list = vec![Item::App(r"C:\a.exe".into()), Item::App(r"C:\b.lnk".into())];
+        let layout = Layout(Some(vec![1, 15]));
+        let mut data = pack(&list, &layout).unwrap();
+        assert_eq!(unpack(&data).unwrap(), (list, layout));
+        data[12] = 1;
+        assert!(unpack(&data).is_err());
+        assert!(unpack(b"WLR3\xff\xff\xff\xff").is_err());
+    }
+    #[test]
+    fn folder_codec_rejects_malformed_records_and_keeps_flat_compatibility() {
+        let exe = PathBuf::from(r"C:\工具\editor.exe");
+        let link = PathBuf::from(r"C:\开始菜单\代码.lnk");
+        let flat = [Item::App(exe.clone())];
+        let bytes = encode(&flat).unwrap();
+        assert!(bytes.starts_with(MAGIC));
+        assert_eq!(decode(&bytes).unwrap(), flat);
+        let folder = Item::Folder {
+            name: "开发工具".into(),
+            members: vec![link, exe],
+        };
+        let bytes = encode(std::slice::from_ref(&folder)).unwrap();
+        assert!(bytes.starts_with(GROUPED));
+        assert_eq!(decode(&bytes).unwrap(), [folder]);
+        for cut in 5..bytes.len() {
+            assert!(decode(&bytes[..cut]).is_err());
+        }
+        assert!(decode(b"WLR2\x01\x01\0a\0\xff\xff\xff\xff").is_err());
+        assert!(decode(b"WLR2\x03").is_err());
+    }
     #[test]
     fn isolated_library_round_trip() -> io::Result<()> {
         let dir = std::env::temp_dir().join(format!(
