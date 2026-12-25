@@ -401,6 +401,10 @@ struct Launcher {
     tracking: reorder::Tracking,
     icons: icons::Icons,
     hotkey: Option<Hotkey>,
+    hotkey_config: hotkey::Config,
+    hotkey_text: String,
+    hotkey_storage: Option<PathBuf>,
+    recording_hotkey: bool,
     initialized: bool,
     fit_pending: bool,
     pending: Option<Receiver<io::Result<()>>>,
@@ -442,6 +446,22 @@ impl Launcher {
             state.storage = Some(file);
             Ok(list)
         });
+        let hotkey_loaded = library::hotkey_location().and_then(|file| {
+            let text = library::load_hotkey(&file)?;
+            state.hotkey_storage = Some(file);
+            Ok(text)
+        });
+        match hotkey_loaded {
+            Ok(Some(text)) => match hotkey::Config::parse(&text) {
+                Some(config) => {
+                    state.hotkey_config = config;
+                }
+                None => state.error = Some("快捷键配置无效，已恢复默认值".into()),
+            },
+            Ok(None) => {}
+            Err(e) => state.error = Some(format!("快捷键配置只读：{e}")),
+        }
+        state.hotkey_text = state.hotkey_config.text().to_owned();
         let paths = match loaded {
             Ok(Some(paths)) => paths,
             result => {
@@ -457,6 +477,35 @@ impl Launcher {
         };
         state.set_items(paths);
         state
+    }
+
+    fn apply_hotkey(&mut self, waker: cpui::Waker) {
+        let Some(config) = hotkey::Config::parse(&self.hotkey_text) else {
+            self.error = Some("快捷键格式无效。请使用 Ctrl+Alt+Space 或 Ctrl+Shift+F8".into());
+            return;
+        };
+        let previous_config = self.hotkey_config.clone();
+        let previous = self.hotkey.take();
+        drop(previous);
+        let Some(next) = Hotkey::register(waker.clone(), &config) else {
+            self.hotkey = Hotkey::register(waker, &previous_config);
+            self.error = Some("快捷键注册失败，可能已被其他程序占用".into());
+            return;
+        };
+        self.hotkey_config = config;
+        self.hotkey_text = self.hotkey_config.text().to_owned();
+        self.hotkey = Some(next);
+        if let Some(path) = &self.hotkey_storage
+            && let Err(e) = library::save_hotkey(path, self.hotkey_config.text())
+        {
+            self.error = Some(format!("快捷键已生效，但保存失败：{e}"));
+            return;
+        }
+        if self.hotkey_storage.is_none() {
+            self.error = Some("快捷键已生效，但配置目录不可写，重启后不会保留".into());
+            return;
+        }
+        self.error = None;
     }
 
     fn set_items(&mut self, items: Vec<Item>) {
@@ -854,15 +903,20 @@ impl App for Launcher {
         let first_frame = !self.initialized;
         if first_frame {
             self.initialized = true;
-            self.hotkey = Hotkey::register(app.waker());
+            if !self.recording_hotkey {
+                self.hotkey = Hotkey::register(app.waker(), &self.hotkey_config);
+            }
+            if self.hotkey.is_none() && !self.recording_hotkey {
+                self.error = Some("快捷键注册失败，请在界面中更换组合键".into());
+            }
         }
-        let mut reveal = false;
+        let mut toggle = false;
         if let Some(key) = &self.hotkey {
             match key.pressed() {
-                Ok(pressed) => reveal = pressed,
+                Ok(pressed) => toggle = pressed,
                 Err(_) => {
                     self.hotkey = None;
-                    reveal = true;
+                    self.error = Some("快捷键监听已停止，请重新设置".into());
                 }
             }
         }
@@ -879,14 +933,22 @@ impl App for Launcher {
             self.search.clear();
             self.focus_search = true;
         }
-        if first_frame || reveal || result == Some(false) {
+        if toggle {
+            if app.is_window_visible(Window::MAIN) {
+                app.hide_window(Window::MAIN);
+            } else {
+                if !workspace::fit_to_cursor() {
+                    self.fit_pending = true;
+                }
+                self.focus_search = true;
+                app.focus_window(Window::MAIN);
+            }
+        } else if first_frame || result == Some(false) {
             // An explicit focus request restores minimized windows. The fallback
             // remains usable even if the Windows monitor query fails.
             if !workspace::fit_to_cursor() {
                 self.fit_pending = true;
             }
-        }
-        if first_frame || reveal || result == Some(false) {
             self.focus_search = true;
             app.focus_window(Window::MAIN);
         } else if result == Some(true) {
@@ -912,6 +974,25 @@ impl App for Launcher {
         }
         let locked = busy || self.storage.is_none();
         let mut dismiss = ui.take_key(Key::Escape);
+        if self.recording_hotkey {
+            if dismiss {
+                self.recording_hotkey = false;
+                self.hotkey = Hotkey::register(ui.waker(), &self.hotkey_config);
+                dismiss = false;
+                ui.request_repaint();
+            } else if let Some(shortcut) = ui
+                .input()
+                .shortcuts
+                .iter()
+                .find(|shortcut| shortcut.mods.ctrl || shortcut.mods.alt || shortcut.mods.shift)
+            {
+                let captured = shortcut.to_string();
+                self.recording_hotkey = false;
+                self.hotkey_text = captured;
+                self.apply_hotkey(ui.waker());
+                ui.request_repaint();
+            }
+        }
         if !ui.is_dragging() {
             self.drag_cancelled = false;
         }
@@ -1522,11 +1603,30 @@ impl App for Launcher {
                         if !compact {
                             ui.separator();
                             ui.row().w_fill().gap(6).children(|ui| {
-                                if self.hotkey.is_some() {
-                                    ui.kbd("Ctrl + Alt + Space");
-                                    ui.text("唤起").muted();
+                                ui.text("显示/隐藏").muted();
+                                let shortcut = ui
+                                    .text_input(&mut self.hotkey_text)
+                                    .placeholder("Ctrl+Alt+Space")
+                                    .w(180.)
+                                    .response();
+                                ui.kbd(self.hotkey_config.label());
+                                if self.recording_hotkey {
+                                    ui.text("按下组合键，Esc 取消").muted();
+                                    if ui.button("取消录制").small().clicked() {
+                                        self.recording_hotkey = false;
+                                        self.hotkey =
+                                            Hotkey::register(ui.waker(), &self.hotkey_config);
+                                    }
                                 } else {
-                                    ui.text("快捷键不可用，请从任务栏恢复").muted();
+                                    if ui.button("录制").small().clicked() {
+                                        self.hotkey = None;
+                                        self.recording_hotkey = true;
+                                        self.hotkey_text.clear();
+                                    }
+                                    if ui.button("应用").small().clicked() || shortcut.submitted()
+                                    {
+                                        self.apply_hotkey(ui.waker());
+                                    }
                                 }
                                 ui.spacer();
                                 let label = if self.search.active() {

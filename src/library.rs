@@ -15,12 +15,57 @@ use windows::{
 const MAGIC: &[u8] = b"WLR1";
 const MAX_BYTES: u64 = 4 * 1024 * 1024;
 
-pub fn location() -> io::Result<PathBuf> {
+fn data_dir() -> io::Result<PathBuf> {
     let base = std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .ok_or_else(|| io::Error::other("找不到本地应用数据目录"))?;
-    Ok(base.join("WinLaunchR").join("apps.v1"))
+    Ok(base.join("WinLaunchR"))
+}
+
+pub fn location() -> io::Result<PathBuf> {
+    Ok(data_dir()?.join("apps.v1"))
+}
+
+pub fn hotkey_location() -> io::Result<PathBuf> {
+    Ok(data_dir()?.join("hotkey.v1"))
+}
+
+pub fn load_hotkey(path: &Path) -> io::Result<Option<String>> {
+    match fs::read_to_string(path) {
+        Ok(text) => Ok(Some(text.trim_start_matches('\u{feff}').trim().to_owned())),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e),
+    }
+}
+
+pub fn save_hotkey(path: &Path, text: &str) -> io::Result<()> {
+    let parent = path.parent().ok_or_else(invalid)?;
+    fs::create_dir_all(parent)?;
+    let tmp = path.with_extension(format!("{}.tmp", std::process::id()));
+    let result = (|| -> io::Result<()> {
+        let mut file = File::options().write(true).create_new(true).open(&tmp)?;
+        file.write_all(text.as_bytes())?;
+        file.write_all(b"\n")?;
+        file.sync_all()?;
+        drop(file);
+        let wide = |p: &Path| p.as_os_str().encode_wide().chain([0]).collect::<Vec<_>>();
+        let from = wide(&tmp);
+        let to = wide(path);
+        // SAFETY: Both buffers are terminated and remain alive until the same-directory move returns.
+        unsafe {
+            MoveFileExW(
+                PCWSTR(from.as_ptr()),
+                PCWSTR(to.as_ptr()),
+                MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH,
+            )
+        }
+        .map_err(io::Error::other)
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(tmp);
+    }
+    result
 }
 
 pub fn supported(path: &Path) -> bool {
