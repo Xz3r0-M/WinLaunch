@@ -1,9 +1,11 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod hotkey;
+mod icons;
 mod launch;
 mod library;
 mod picker;
+mod search;
 use std::path::PathBuf;
 
 fn short_name(label: &str) -> String {
@@ -49,6 +51,7 @@ const PER_PAGE: usize = 6;
 struct Entry {
     path: PathBuf,
     label: String,
+    folded: String,
     icon: IconName,
 }
 impl Entry {
@@ -66,7 +69,12 @@ impl Entry {
                     IconName::File,
                 )
             });
-        Self { path, label, icon }
+        Self {
+            path,
+            folded: label.to_lowercase(),
+            label,
+            icon,
+        }
     }
 }
 
@@ -77,6 +85,7 @@ enum Change {
 
 #[derive(Default)]
 struct Launcher {
+    icons: icons::Icons,
     hotkey: Option<Hotkey>,
     initialized: bool,
     pending: Option<Receiver<io::Result<()>>>,
@@ -85,6 +94,8 @@ struct Launcher {
     entries: Vec<Entry>,
     page: usize,
     editing: bool,
+    search: search::Search,
+    focus_search: bool,
     storage: Option<PathBuf>,
     saving: Option<Receiver<io::Result<Vec<PathBuf>>>>,
 }
@@ -172,10 +183,14 @@ impl Launcher {
         self.saving = None;
         match result {
             Ok(paths) => {
+                self.search.clear();
+                self.focus_search = true;
                 if paths.len() > self.entries.len() {
                     self.page = (paths.len() - 1) / PER_PAGE;
                     self.editing = false;
                 }
+                self.icons
+                    .retain(|key| paths.iter().any(|path| path == key));
                 self.entries = paths
                     .into_iter()
                     .map(|path| Entry::new(path, &self.defaults))
@@ -239,8 +254,14 @@ impl App for Launcher {
             }
         }
         self.finish_save();
+        self.icons.finish();
         let result = self.completed();
+        if result == Some(true) {
+            self.search.clear();
+            self.focus_search = true;
+        }
         if reveal || result == Some(false) {
+            self.focus_search = true;
             app.focus_window(Window::MAIN);
         } else if result == Some(true) {
             if self.hotkey.is_some() {
@@ -259,7 +280,12 @@ impl App for Launcher {
         let busy = self.saving.is_some() || self.pending.is_some();
         let locked = busy || self.storage.is_none();
         let mut dismiss = ui.take_key(Key::Escape);
-        if dismiss && self.editing {
+        if dismiss && !self.search.text.is_empty() {
+            self.search.clear();
+            self.focus_search = true;
+            dismiss = false;
+        } else if dismiss && self.editing {
+            self.focus_search = true;
             self.editing = false;
             dismiss = false;
         }
@@ -295,10 +321,11 @@ impl App for Launcher {
                 }
                 if ui
                     .button(if self.editing { "完成" } else { "整理" })
-                    .disabled(locked || self.entries.is_empty())
+                    .disabled(locked || self.entries.is_empty() || self.search.active())
                     .clicked()
                 {
                     self.editing = !self.editing;
+                    self.focus_search = !self.editing;
                     self.error = None;
                 }
                 if ui
@@ -311,22 +338,86 @@ impl App for Launcher {
                     ui.quit();
                 }
             });
-            let pages = self.entries.len().div_ceil(PER_PAGE).max(1);
-            let start = self.page * PER_PAGE;
-            let visible = &self.entries[start..self.entries.len().min(start + PER_PAGE)];
+            if !self.editing {
+                let mut submit = false;
+                let searching = self.search.active() && !busy;
+                let delta = if searching && ui.take_key(Key::Down) {
+                    1
+                } else if searching && ui.take_key(Key::Up) {
+                    -1
+                } else {
+                    0
+                };
+                ui.row().w_fill().gap(6).children(|ui| {
+                    let response = ui
+                        .text_input(&mut self.search.text)
+                        .placeholder("搜索应用名称")
+                        .icon(IconName::Search)
+                        .w_fill()
+                        .autofocus()
+                        .response();
+                    if self.focus_search {
+                        ui.focus(&response);
+                        self.focus_search = false;
+                    }
+                    submit = response.submitted();
+                    if ui
+                        .button("清空")
+                        .ghost()
+                        .disabled(self.search.text.is_empty())
+                        .clicked()
+                    {
+                        self.search.clear();
+                        self.focus_search = true;
+                        submit = false;
+                        ui.request_repaint();
+                    }
+                });
+                self.search.refresh(&self.entries);
+                self.search.step(delta);
+                if submit && !busy {
+                    launch = self.search.selected().map(|i| self.entries[i].path.clone());
+                }
+            } else {
+                ui.text("点击要移除的入口，不会删除原文件。").muted();
+            }
+            let total = self.search.count(self.entries.len());
+            let pages = total.div_ceil(PER_PAGE).max(1);
+            let page = self.search.page(self.page);
+            let mut indices = [0; PER_PAGE];
+            let visible = self
+                .search
+                .visible(self.page, self.entries.len(), &mut indices);
+            if !self.editing {
+                self.icons.request(
+                    visible.iter().map(|&i| self.entries[i].path.as_path()),
+                    ui.waker(),
+                );
+            }
             ui.column().w_fill().gap(10).children(|ui| {
                 if visible.is_empty() {
-                    ui.text("点击“添加”，或拖入一个 .exe 文件。").muted();
+                    if self.search.active() {
+                        ui.text("没有匹配的应用，请换个名称或清空搜索。").muted();
+                    } else {
+                        ui.text("点击“添加”，或拖入一个 .exe 文件。").muted();
+                    }
                 }
-                for (row, pair) in visible.chunks(2).enumerate() {
+                for pair in visible.chunks(2) {
                     ui.row().w_fill().gap(10).children(|ui| {
-                        for (col, entry) in pair.iter().enumerate() {
-                            let index = start + row * 2 + col;
+                        for &index in pair {
+                            let entry = &self.entries[index];
                             ui.key(&entry.path, |ui| {
                                 let short = short_name(&entry.label);
                                 let button = ui.button(&short).large().w_fill().disabled(busy);
+                                let button = if self.search.selected() == Some(index) {
+                                    button.primary()
+                                } else {
+                                    button
+                                };
                                 let button = if self.editing {
                                     button.icon(IconName::Trash).danger()
+                                } else if let Some(image) = self.icons.get(&entry.path) {
+                                    button.icon(image)
                                 } else {
                                     button.icon(entry.icon)
                                 };
@@ -346,7 +437,10 @@ impl App for Launcher {
                 if self.saving.is_some() {
                     ui.text("正在保存…").muted();
                 } else if self.editing {
-                    ui.text("点击移除入口，原文件不变").muted();
+                    ui.text("Esc 退出整理").muted();
+                } else if self.search.active() {
+                    ui.text(format_args!("{} 项 · ↑ ↓ 选择 · Enter 启动", total))
+                        .muted();
                 } else {
                     ui.text(format_args!("共 {} 个应用", self.entries.len()))
                         .muted();
@@ -356,19 +450,22 @@ impl App for Launcher {
                     if ui
                         .button("上一页")
                         .small()
-                        .disabled(self.page == 0 || busy)
+                        .disabled(page == 0 || busy)
                         .clicked()
                     {
-                        self.page = self.page.saturating_sub(1);
+                        self.search.set_page(&mut self.page, page.saturating_sub(1));
+                        self.focus_search = true;
                     }
-                    ui.text(format_args!("{} / {}", self.page + 1, pages));
+                    ui.text(format_args!("{} / {}", page + 1, pages));
                     if ui
                         .button("下一页")
                         .small()
-                        .disabled(self.page + 1 >= pages || busy)
+                        .disabled(page + 1 >= pages || busy)
                         .clicked()
                     {
-                        self.page = (self.page + 1).min(pages - 1);
+                        self.search
+                            .set_page(&mut self.page, (page + 1).min(pages - 1));
+                        self.focus_search = true;
                     }
                 }
             });
@@ -381,12 +478,27 @@ impl App for Launcher {
                     ui.text("快捷键不可用，请从任务栏恢复").muted();
                 }
                 ui.spacer();
-                let label = if self.hotkey.is_some() {
+                let label = if self.search.active() {
+                    "清空  Esc"
+                } else if self.editing {
+                    "完成  Esc"
+                } else if self.hotkey.is_some() {
                     "收起  Esc"
                 } else {
                     "最小化  Esc"
                 };
-                dismiss |= ui.button(label).ghost().clicked();
+                if ui.button(label).ghost().clicked() {
+                    if self.search.active() {
+                        self.search.clear();
+                        self.focus_search = true;
+                        ui.request_repaint();
+                    } else if self.editing {
+                        self.editing = false;
+                        self.focus_search = true;
+                    } else {
+                        dismiss = true;
+                    }
+                }
             });
             if let Some(error) = &self.error {
                 let color = ui.theme().danger;
@@ -399,6 +511,8 @@ impl App for Launcher {
             self.start(path, ui.waker());
         }
         if dismiss {
+            self.search.clear();
+            self.focus_search = true;
             self.editing = false;
             if self.hotkey.is_some() {
                 ui.hide_window();
@@ -411,7 +525,7 @@ impl App for Launcher {
 
 fn main() -> Result<(), cpui::Error> {
     let options = Options::new("WinLaunchR")
-        .size(530, 384)
+        .size(530, 430)
         .centered()
         .resizable(false);
     cpui::run(options, Launcher::load())
