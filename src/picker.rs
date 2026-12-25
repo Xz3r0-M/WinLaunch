@@ -11,6 +11,8 @@ pub fn choose() -> io::Result<Option<PathBuf>> {
     let filter: Vec<_> = "应用程序 (*.exe)\0*.exe\0\0".encode_utf16().collect();
     let mut buffer = vec![0u16; 32768];
     let mut dialog = OPENFILENAMEW {
+        // A topmost launcher must own the file picker or it can appear behind it.
+        hwndOwner: crate::workspace::main_window().unwrap_or_default(),
         lStructSize: std::mem::size_of::<OPENFILENAMEW>() as u32,
         lpstrFilter: PCWSTR(filter.as_ptr()),
         lpstrFile: PWSTR(buffer.as_mut_ptr()),

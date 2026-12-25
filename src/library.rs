@@ -29,6 +29,32 @@ pub fn supported(path: &Path) -> bool {
             .is_some_and(|e| e.eq_ignore_ascii_case("exe"))
 }
 
+fn storable(path: &Path) -> bool {
+    supported(path) || crate::discovery::is_shortcut(path)
+}
+
+// Append once, in discovery order. An error aborts the entire save transaction.
+pub fn import(items: &mut Vec<PathBuf>, links: Vec<PathBuf>) -> io::Result<()> {
+    let mut batch = Vec::new();
+    for path in links {
+        if !crate::discovery::is_shortcut(&path) || !path.is_file() {
+            return Err(io::Error::other("快捷方式已失效，请刷新应用库"));
+        }
+        if !items
+            .iter()
+            .chain(&batch)
+            .any(|p| p.as_os_str().eq_ignore_ascii_case(path.as_os_str()))
+        {
+            batch.push(path);
+        }
+    }
+    if batch.is_empty() {
+        return Err(io::Error::other("所选应用已添加"));
+    }
+    items.extend(batch);
+    Ok(())
+}
+
 fn invalid() -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, "应用列表格式有误，未覆盖原文件")
 }
@@ -58,7 +84,7 @@ pub fn load(path: &Path) -> io::Result<Option<Vec<PathBuf>>> {
             .map(|p| u16::from_le_bytes([p[0], p[1]]))
             .collect();
         let item = PathBuf::from(OsString::from_wide(&wide));
-        if wide.contains(&0) || !supported(&item) {
+        if wide.contains(&0) || !storable(&item) {
             return Err(invalid());
         }
         list.push(item);
@@ -71,7 +97,7 @@ pub fn save(path: &Path, items: &[PathBuf]) -> io::Result<()> {
     let mut data = MAGIC.to_vec();
     for item in items {
         let units: Vec<_> = item.as_os_str().encode_wide().collect();
-        if !supported(item) || units.contains(&0) {
+        if !storable(item) || units.contains(&0) {
             return Err(invalid());
         }
         let size = u16::try_from(units.len()).map_err(|_| invalid())?;
@@ -149,6 +175,17 @@ mod tests {
         assert_eq!(load(&store)?, Some(list));
         assert!(save(&store, &[PathBuf::from("oops.txt")]).is_err());
         assert_eq!(load(&store)?, Some(vec![exe.clone()]));
+        let link = dir.join("示例.lnk");
+        fs::write(&link, b"fixture")?;
+        let mut mixed = vec![exe.clone()];
+        assert!(import(&mut mixed, vec![link.clone(), dir.join("missing.lnk")]).is_err());
+        assert_eq!(mixed.len(), 1);
+        import(&mut mixed, vec![link.clone(), link.clone()])?;
+        assert_eq!(mixed.len(), 2);
+        assert!(import(&mut mixed, vec![link.clone()]).is_err());
+        save(&store, &mixed)?;
+        assert_eq!(load(&store)?, Some(mixed));
+        fs::remove_file(link)?;
         save(&store, &[])?;
         assert_eq!(load(&store)?, Some(vec![]));
         assert_eq!(fs::read(&exe)?, b"fixture");

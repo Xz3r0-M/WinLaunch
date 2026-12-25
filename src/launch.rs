@@ -44,6 +44,36 @@ pub fn start_path(path: &Path) -> io::Result<()> {
     if !path.is_absolute() {
         return Err(io::Error::other("需要绝对路径"));
     }
+    if crate::discovery::is_shortcut(path) {
+        use std::os::windows::ffi::OsStrExt;
+        use windows::{
+            Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL},
+            core::{PCWSTR, w},
+        };
+        return crate::discovery::with_link(path, |link| {
+            let wide: Vec<_> = link.path.as_os_str().encode_wide().chain([0]).collect();
+            // SAFETY: link is validated; use the original .lnk to preserve arguments,
+            // working directory and Shell flags. No command line is reconstructed.
+            let result = unsafe {
+                ShellExecuteW(
+                    None,
+                    w!("open"),
+                    PCWSTR(wide.as_ptr()),
+                    PCWSTR::null(),
+                    PCWSTR::null(),
+                    SW_SHOWNORMAL,
+                )
+            };
+            if result.0 as isize > 32 {
+                Ok(())
+            } else {
+                Err(io::Error::other(format!(
+                    "无法打开快捷方式（{}）",
+                    result.0 as isize
+                )))
+            }
+        });
+    }
     // Windows closes the process handle on drop; the launched app runs independently.
     Command::new(path).spawn().map(drop)
 }

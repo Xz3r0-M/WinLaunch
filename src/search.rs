@@ -1,5 +1,5 @@
 //! Filtered indices are transient: never reorder the saved list or its page.
-use crate::{Entry, PER_PAGE};
+use crate::Entry;
 
 #[derive(Default)]
 pub struct Search {
@@ -54,28 +54,23 @@ impl Search {
             total
         }
     }
-    pub fn page(&self, normal: usize) -> usize {
+    pub fn page(&self, normal: usize, capacity: usize) -> usize {
         if self.active() {
-            self.cursor / PER_PAGE
+            self.cursor / capacity
         } else {
             normal
         }
     }
-    pub fn set_page(&mut self, normal: &mut usize, page: usize) {
+    pub fn set_page(&mut self, normal: &mut usize, page: usize, capacity: usize) {
         if self.active() {
-            self.cursor = (page * PER_PAGE).min(self.matches.len().saturating_sub(1));
+            self.cursor = (page * capacity).min(self.matches.len().saturating_sub(1));
         } else {
             *normal = page;
         }
     }
-    pub fn visible<'a>(
-        &self,
-        normal: usize,
-        total: usize,
-        buf: &'a mut [usize; PER_PAGE],
-    ) -> &'a [usize] {
-        let offset = self.page(normal) * PER_PAGE;
-        let len = self.count(total).saturating_sub(offset).min(PER_PAGE);
+    pub fn visible<'a>(&self, normal: usize, total: usize, buf: &'a mut [usize]) -> &'a [usize] {
+        let offset = self.page(normal, buf.len()) * buf.len();
+        let len = self.count(total).saturating_sub(offset).min(buf.len());
         for (i, index) in buf[..len].iter_mut().enumerate() {
             *index = if self.active() {
                 self.matches[offset + i]
@@ -89,6 +84,7 @@ impl Search {
 #[cfg(test)]
 mod tests {
     use super::*;
+    const PER_PAGE: usize = 6;
     fn entries(names: &[&str]) -> Vec<Entry> {
         names
             .iter()
@@ -154,7 +150,7 @@ mod tests {
             s.step(1);
         }
         assert_eq!(s.visible(normal, data.len(), &mut buf), [8]);
-        s.set_page(&mut normal, 0);
+        s.set_page(&mut normal, 0, PER_PAGE);
         assert_eq!(s.selected(), Some(1));
         s.clear();
         assert_eq!(normal, 1);

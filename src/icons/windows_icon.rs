@@ -56,6 +56,22 @@ impl Drop for Selection {
 }
 
 pub(super) fn extract(path: &Path) -> Option<Bitmap> {
+    if crate::discovery::is_shortcut(path) {
+        return crate::discovery::with_link(path, |item| {
+            let explicit = item.icon_path.as_deref().filter(|p| {
+                matches!(p.components().next(), Some(std::path::Component::Prefix(prefix))
+                    if matches!(prefix.kind(), std::path::Prefix::Disk(_)))
+            });
+            Ok(explicit
+                .and_then(|p| from_resource(p, item.icon_index))
+                .or_else(|| from_resource(&item.target, 0)))
+        })
+        .ok()
+        .flatten();
+    }
+    from_resource(path, 0)
+}
+fn from_resource(path: &Path, index: i32) -> Option<Bitmap> {
     if !path.is_absolute() {
         return None;
     }
@@ -66,7 +82,7 @@ pub(super) fn extract(path: &Path) -> Option<Bitmap> {
     wide.push(0);
     let mut handle = HICON::default();
     // SAFETY: A terminated path and a single writable HICON slot for one large icon.
-    let count = unsafe { ExtractIconExW(PCWSTR(wide.as_ptr()), 0, Some(&mut handle), None, 1) };
+    let count = unsafe { ExtractIconExW(PCWSTR(wide.as_ptr()), index, Some(&mut handle), None, 1) };
     if count != 1 || handle.0.is_null() {
         return None;
     }
